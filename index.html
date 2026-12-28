@@ -6,7 +6,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>YOU ARE</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101827;color:white;font-family:Arial,sans-serif}
@@ -19,8 +18,6 @@ main{max-width:650px;margin:auto;padding:16px}
 .card{background:#1b2940;padding:18px;border-radius:15px;margin-bottom:15px}
 input,textarea{width:100%;margin:7px 0}
 textarea{min-height:80px;resize:vertical}
-h1,h2{margin-top:5px}
-h1{color:#55d6be}
 #message{text-align:center;color:#55d6be}
 nav{position:sticky;bottom:0;background:#1b2940;display:flex;justify-content:space-around;padding:12px 3px;z-index:5}
 nav button{background:transparent;color:white;padding:8px 5px;font-size:12px}
@@ -32,9 +29,10 @@ nav button.active{color:#55d6be}
 #auth{max-width:420px;margin:40px auto;padding:20px}
 #auth .card{padding:25px}
 #feed{margin-bottom:20px}
+.post button{margin:7px 5px 7px 0}
+.comment{background:#1b2940;padding:10px;border-radius:8px;margin:7px 0}
 </style>
 </head>
-
 <body>
 
 <header>
@@ -60,7 +58,6 @@ nav button.active{color:#55d6be}
 
 <section id="app" class="hidden">
 <main>
-
 <section id="home">
 <div class="card">
 <h2 id="homeTitle">Your world</h2>
@@ -76,7 +73,7 @@ nav button.active{color:#55d6be}
 <div class="card">
 <h2 id="videoTitle">Short Videos</h2>
 <p id="videoInfo">Discover videos from around the world.</p>
-<p class="muted">Video publishing and playback will be connected in the next development stage.</p>
+<p class="muted">Video publishing and playback will be connected in a future stage.</p>
 </div>
 </section>
 
@@ -103,7 +100,6 @@ nav button.active{color:#55d6be}
 <button onclick="signOut()" id="logoutBtn">Sign Out</button>
 </div>
 </section>
-
 </main>
 
 <nav>
@@ -118,15 +114,13 @@ nav button.active{color:#55d6be}
 <script>
 const SUPABASE_URL = "https://jrphyjulvglhcomokwlz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_YKxcN3ToIE83BK75YYUypw_OxaOi79q";
-
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let currentUser = null;
 
 const translations = {
 en:{
-welcome:"Welcome to YOU ARE",
-intro:"Create your account or sign in.",
+welcome:"Welcome to YOU ARE",intro:"Create your account or sign in.",
 login:"Sign In",register:"Create Account",
 home:"Your world",composer:"Share something with the world",
 placeholder:"What's happening?",publish:"Publish",
@@ -135,11 +129,12 @@ explore:"Explore",exploreInfo:"Discover people and ideas around the world.",
 messages:"Messages",messagesInfo:"Your private conversations will appear here.",
 profile:"My Profile",profileInfo:"Your personal space on YOU ARE.",
 logout:"Sign Out",posted:"Your post has been published!",
-empty:"No posts yet.",loading:"Loading posts..."
+empty:"No posts yet.",loading:"Loading posts...",
+like:"Like",unlike:"Unlike",comments:"Comments",
+writeComment:"Write a comment...",comment:"Comment"
 },
 fr:{
-welcome:"Bienvenue sur YOU ARE",
-intro:"Créez votre compte ou connectez-vous.",
+welcome:"Bienvenue sur YOU ARE",intro:"Créez votre compte ou connectez-vous.",
 login:"Connexion",register:"Créer un compte",
 home:"Votre monde",composer:"Partagez avec le monde",
 placeholder:"Que se passe-t-il ?",publish:"Publier",
@@ -148,11 +143,12 @@ explore:"Découvrir",exploreInfo:"Découvrez des personnes et des idées.",
 messages:"Messages",messagesInfo:"Vos conversations privées apparaîtront ici.",
 profile:"Mon profil",profileInfo:"Votre espace personnel sur YOU ARE.",
 logout:"Déconnexion",posted:"Votre publication a été publiée !",
-empty:"Aucune publication.",loading:"Chargement..."
+empty:"Aucune publication.",loading:"Chargement...",
+like:"J'aime",unlike:"Je n'aime plus",comments:"Commentaires",
+writeComment:"Écrire un commentaire...",comment:"Commenter"
 },
 ar:{
-welcome:"مرحباً بك في YOU ARE",
-intro:"أنشئ حسابك أو سجل الدخول.",
+welcome:"مرحباً بك في YOU ARE",intro:"أنشئ حسابك أو سجل الدخول.",
 login:"تسجيل الدخول",register:"إنشاء حساب",
 home:"عالمك",composer:"شارك شيئاً مع العالم",
 placeholder:"بماذا تفكر؟",publish:"نشر",
@@ -161,281 +157,251 @@ explore:"اكتشاف",exploreInfo:"اكتشف أشخاصاً وأفكاراً �
 messages:"الرسائل",messagesInfo:"ستظهر محادثاتك الخاصة هنا.",
 profile:"ملفي الشخصي",profileInfo:"مساحتك الشخصية على YOU ARE.",
 logout:"تسجيل الخروج",posted:"تم نشر منشورك!",
-empty:"لا توجد منشورات بعد.",loading:"جارٍ تحميل المنشورات..."
+empty:"لا توجد منشورات بعد.",loading:"جارٍ تحميل المنشورات...",
+like:"إعجاب",unlike:"إلغاء الإعجاب",comments:"التعليقات",
+writeComment:"اكتب تعليقاً...",comment:"تعليق"
 }
 };
 
 function changeLanguage(){
-  const lang = document.getElementById("language").value;
-  const t = translations[lang];
-
-  document.documentElement.lang = lang;
-  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-
-  document.getElementById("welcome").textContent = t.welcome;
-  document.getElementById("intro").textContent = t.intro;
-  document.getElementById("loginBtn").textContent = t.login;
-  document.getElementById("registerBtn").textContent = t.register;
-  document.getElementById("homeTitle").textContent = t.home;
-  document.getElementById("composerTitle").textContent = t.composer;
-  document.getElementById("postText").placeholder = t.placeholder;
-  document.getElementById("publishBtn").textContent = t.publish;
-  document.getElementById("videoTitle").textContent = t.video;
-  document.getElementById("videoInfo").textContent = t.videoInfo;
-  document.getElementById("exploreTitle").textContent = t.explore;
-  document.getElementById("exploreInfo").textContent = t.exploreInfo;
-  document.getElementById("messagesTitle").textContent = t.messages;
-  document.getElementById("messagesInfo").textContent = t.messagesInfo;
-  document.getElementById("profileTitle").textContent = t.profile;
-  document.getElementById("profileInfo").textContent = t.profileInfo;
-  document.getElementById("logoutBtn").textContent = t.logout;
-
-  document.querySelectorAll("nav span").forEach(s => {
-    s.textContent = s.dataset[lang];
-  });
+const lang=document.getElementById("language").value;
+const t=translations[lang];
+document.documentElement.lang=lang;
+document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+const fields={
+welcome:t.welcome,intro:t.intro,loginBtn:t.login,
+registerBtn:t.register,homeTitle:t.home,
+composerTitle:t.composer,publishBtn:t.publish,
+videoTitle:t.video,videoInfo:t.videoInfo,
+exploreTitle:t.explore,exploreInfo:t.exploreInfo,
+messagesTitle:t.messages,messagesInfo:t.messagesInfo,
+profileTitle:t.profile,profileInfo:t.profileInfo,
+logoutBtn:t.logout
+};
+Object.entries(fields).forEach(([id,value])=>{
+document.getElementById(id).textContent=value;
+});
+document.getElementById("postText").placeholder=t.placeholder;
+document.querySelectorAll("nav span").forEach(s=>{
+s.textContent=s.dataset[lang];
+});
+if(currentUser) renderPosts();
 }
 
 async function signUp(){
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  const msg = document.getElementById("message");
-
-  if(!email || password.length < 6){
-    msg.textContent = "Enter a valid email and password (6 characters minimum).";
-    return;
-  }
-
-  msg.textContent = "Creating account...";
-
-  try {
-    const {error} = await db.auth.signUp({
-      email,
-      password,
-      options:{
-        emailRedirectTo:"https://houssemcosta1.github.io/You-are/"
-      }
-    });
-
-    msg.textContent = error
-      ? error.message
-      : "Account created! Check your email to confirm.";
-
-  } catch(error) {
-    msg.textContent = error.message;
-  }
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+const msg=document.getElementById("message");
+if(!email||password.length<6){
+msg.textContent="Enter a valid email and password (6 characters minimum).";
+return;
+}
+msg.textContent="Creating account...";
+try{
+const {error}=await db.auth.signUp({
+email,password,
+options:{emailRedirectTo:"https://houssemcosta1.github.io/You-are/"}
+});
+msg.textContent=error?error.message:"Account created! Check your email to confirm.";
+}catch(error){msg.textContent=error.message;}
 }
 
 async function signIn(){
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  const msg = document.getElementById("message");
-  const button = document.getElementById("loginBtn");
-
-  if(!email || !password){
-    msg.textContent = "Enter your email and password.";
-    return;
-  }
-
-  button.disabled = true;
-  msg.textContent = "Signing in...";
-
-  try {
-    const {data,error} = await db.auth.signInWithPassword({
-      email,password
-    });
-
-    if(error){
-      msg.textContent = error.message;
-      return;
-    }
-
-    currentUser = data.user;
-    openApp();
-
-  } catch(error) {
-    msg.textContent = "Connection error: " + error.message;
-  } finally {
-    button.disabled = false;
-  }
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+const msg=document.getElementById("message");
+const button=document.getElementById("loginBtn");
+if(!email||!password){msg.textContent="Enter your email and password.";return;}
+button.disabled=true;
+msg.textContent="Signing in...";
+try{
+const {data,error}=await db.auth.signInWithPassword({email,password});
+if(error){msg.textContent=error.message;return;}
+currentUser=data.user;
+openApp();
+}catch(error){msg.textContent="Connection error: "+error.message;}
+finally{button.disabled=false;}
 }
 
 async function signOut(){
-  const {error} = await db.auth.signOut();
-
-  if(error){
-    alert(error.message);
-    return;
-  }
-
-  currentUser = null;
-  document.getElementById("app").classList.add("hidden");
-  document.getElementById("auth").classList.remove("hidden");
+const {error}=await db.auth.signOut();
+if(error){alert(error.message);return;}
+currentUser=null;
+document.getElementById("app").classList.add("hidden");
+document.getElementById("auth").classList.remove("hidden");
 }
 
 function openApp(){
-  document.getElementById("auth").classList.add("hidden");
-  document.getElementById("app").classList.remove("hidden");
-  document.getElementById("userEmail").textContent = currentUser.email;
-
-  showPage("home",document.querySelector("nav button"));
+document.getElementById("auth").classList.add("hidden");
+document.getElementById("app").classList.remove("hidden");
+document.getElementById("userEmail").textContent=currentUser.email;
+showPage("home",document.querySelector("nav button"));
 }
 
 function showPage(name,button){
-  ["home","videos","explore","messages","profile"].forEach(id=>{
-    document.getElementById(id).classList.toggle("hidden",id !== name);
-  });
-
-  document.querySelectorAll("nav button").forEach(b=>{
-    b.classList.remove("active");
-  });
-
-  if(button) button.classList.add("active");
-
-  if(name === "home") renderPosts();
+["home","videos","explore","messages","profile"].forEach(id=>{
+document.getElementById(id).classList.toggle("hidden",id!==name);
+});
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+if(button)button.classList.add("active");
+if(name==="home")renderPosts();
 }
 
 async function publishPost(){
-  const input = document.getElementById("postText");
-  const fileInput = document.getElementById("postImage");
-  const value = input.value.trim();
-  const file = fileInput.files[0];
-  const button = document.getElementById("publishBtn");
-
-  if(!value && !file){
-    alert("Write text or choose an image.");
-    return;
-  }
-
-  if(!currentUser){
-    alert("Please log in first.");
-    return;
-  }
-
-  if(file && !file.type.startsWith("image/")){
-    alert("Please choose an image file.");
-    return;
-  }
-
-  if(file && file.size > 5 * 1024 * 1024){
-    alert("Image must be smaller than 5 MB.");
-    return;
-  }
-
-  button.disabled = true;
-
-  try {
-    let imageUrl = null;
-
-    if(file){
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-      const filePath = `${currentUser.id}/${Date.now()}-${safeName}`;
-
-      const {error:uploadError} = await db.storage
-        .from("posts")
-        .upload(filePath,file,{upsert:false});
-
-      if(uploadError) throw uploadError;
-
-      const {data:publicData} = db.storage
-        .from("posts")
-        .getPublicUrl(filePath);
-
-      imageUrl = publicData.publicUrl;
-    }
-
-    const {error} = await db
-      .from("posts")
-      .insert({
-        user_id:currentUser.id,
-        content:value,
-        author_email:currentUser.email,
-        image_url:imageUrl
-      });
-
-    if(error) throw error;
-
-    input.value = "";
-    fileInput.value = "";
-
-    await renderPosts();
-
-    const lang = document.getElementById("language").value;
-    alert(translations[lang].posted);
-
-  } catch(error) {
-    alert("Publish error: " + error.message);
-  } finally {
-    button.disabled = false;
-  }
+const input=document.getElementById("postText");
+const fileInput=document.getElementById("postImage");
+const value=input.value.trim();
+const file=fileInput.files[0];
+const button=document.getElementById("publishBtn");
+if(!value&&!file){alert("Write text or choose an image.");return;}
+if(!currentUser){alert("Please log in first.");return;}
+if(file&&!file.type.startsWith("image/")){alert("Choose an image.");return;}
+if(file&&file.size>5*1024*1024){alert("Image must be smaller than 5 MB.");return;}
+button.disabled=true;
+try{
+let imageUrl=null;
+if(file){
+const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+const filePath=`${currentUser.id}/${Date.now()}-${safeName}`;
+const {error:uploadError}=await db.storage.from("posts").upload(filePath,file);
+if(uploadError)throw uploadError;
+const {data:publicData}=db.storage.from("posts").getPublicUrl(filePath);
+imageUrl=publicData.publicUrl;
+}
+const {error}=await db.from("posts").insert({
+user_id:currentUser.id,
+content:value,
+author_email:currentUser.email,
+image_url:imageUrl
+});
+if(error)throw error;
+input.value="";
+fileInput.value="";
+await renderPosts();
+const lang=document.getElementById("language").value;
+alert(translations[lang].posted);
+}catch(error){alert("Publish error: "+error.message);}
+finally{button.disabled=false;}
 }
 
 async function renderPosts(){
-  const feed = document.getElementById("feed");
-  if(!feed) return;
+const feed=document.getElementById("feed");
+if(!feed)return;
+const lang=document.getElementById("language").value;
+const t=translations[lang];
+feed.textContent=t.loading;
 
-  const lang = document.getElementById("language").value;
-  feed.textContent = translations[lang].loading;
+const {data,error}=await db.from("posts")
+.select("id,content,author_email,created_at,image_url")
+.order("created_at",{ascending:false});
 
-  const {data,error} = await db
-    .from("posts")
-    .select("id,content,author_email,created_at,image_url")
-    .order("created_at",{ascending:false});
+if(error){feed.textContent="Error loading posts: "+error.message;return;}
+feed.innerHTML="";
+if(!data||data.length===0){feed.textContent=t.empty;return;}
 
-  if(error){
-    feed.textContent = "Error loading posts: " + error.message;
-    return;
-  }
+const postIds=data.map(p=>p.id);
 
-  feed.innerHTML = "";
+const {data:likes,error:likesError}=await db.from("likes")
+.select("post_id,user_id").in("post_id",postIds);
+if(likesError){feed.textContent="Likes error: "+likesError.message;return;}
 
-  if(!data || data.length === 0){
-    feed.textContent = translations[lang].empty;
-    return;
-  }
+const {data:comments,error:commentsError}=await db.from("comments")
+.select("id,post_id,user_id,content,created_at")
+.in("post_id",postIds).order("created_at",{ascending:true});
+if(commentsError){feed.textContent="Comments error: "+commentsError.message;return;}
 
-  data.forEach(post=>{
-    const article = document.createElement("article");
-    article.className = "post";
+data.forEach(post=>{
+const article=document.createElement("article");
+article.className="post";
 
-    const author = document.createElement("strong");
-    author.textContent = post.author_email || "YOU ARE member";
+const author=document.createElement("strong");
+author.textContent=post.author_email||"YOU ARE member";
 
-    const date = document.createElement("p");
-    date.className = "muted";
-    date.textContent = new Date(post.created_at).toLocaleString();
+const date=document.createElement("p");
+date.className="muted";
+date.textContent=new Date(post.created_at).toLocaleString();
+article.append(author,date);
 
-    article.append(author,date);
+if(post.content){
+const content=document.createElement("p");
+content.textContent=post.content;
+article.appendChild(content);
+}
 
-    if(post.content){
-      const content = document.createElement("p");
-      content.textContent = post.content;
-      article.appendChild(content);
-    }
+if(post.image_url){
+const photo=document.createElement("img");
+photo.src=post.image_url;
+photo.alt="Post image";
+photo.loading="lazy";
+article.appendChild(photo);
+}
 
-    if(post.image_url){
-      const photo = document.createElement("img");
-      photo.src = post.image_url;
-      photo.alt = "Post image";
-      photo.loading = "lazy";
-      article.appendChild(photo);
-    }
+const postLikes=likes.filter(l=>String(l.post_id)===String(post.id));
+const liked=postLikes.some(l=>l.user_id===currentUser.id);
 
-    feed.appendChild(article);
-  });
+const likeButton=document.createElement("button");
+likeButton.textContent=(liked?"❤️ "+t.unlike:"🤍 "+t.like)+" ("+postLikes.length+")";
+likeButton.addEventListener("click",()=>toggleLike(post.id,liked));
+article.appendChild(likeButton);
+
+const commentTitle=document.createElement("h4");
+commentTitle.textContent="💬 "+t.comments;
+article.appendChild(commentTitle);
+
+comments.filter(c=>String(c.post_id)===String(post.id)).forEach(comment=>{
+const box=document.createElement("div");
+box.className="comment";
+box.textContent="YOU ARE member: "+comment.content;
+article.appendChild(box);
+});
+
+const commentInput=document.createElement("textarea");
+commentInput.placeholder=t.writeComment;
+
+const commentButton=document.createElement("button");
+commentButton.textContent=t.comment;
+commentButton.addEventListener("click",()=>addComment(post.id,commentInput));
+article.append(commentInput,commentButton);
+
+feed.appendChild(article);
+});
+}
+
+async function toggleLike(postId,liked){
+if(!currentUser)return;
+let result;
+if(liked){
+result=await db.from("likes").delete()
+.eq("post_id",postId).eq("user_id",currentUser.id);
+}else{
+result=await db.from("likes").insert({
+post_id:postId,user_id:currentUser.id
+});
+}
+if(result.error){alert("Like error: "+result.error.message);return;}
+await renderPosts();
+}
+
+async function addComment(postId,input){
+if(!currentUser)return;
+const content=input.value.trim();
+if(!content)return;
+const {error}=await db.from("comments").insert({
+post_id:postId,user_id:currentUser.id,content
+});
+if(error){alert("Comment error: "+error.message);return;}
+await renderPosts();
 }
 
 db.auth.getSession().then(({data,error})=>{
-  if(error){
-    console.error(error.message);
-    return;
-  }
-
-  if(data.session){
-    currentUser = data.session.user;
-    openApp();
-  }
+if(error){console.error(error.message);return;}
+if(data.session){
+currentUser=data.session.user;
+openApp();
+}
 });
 
+changeLanguage();
 </script>
 </body>
 </html>
