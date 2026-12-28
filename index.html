@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,81 +10,263 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101827;color:white;font-family:Arial,sans-serif}
-header{text-align:center;padding:35px 15px}
-h1{font-size:45px;color:#55d6be;margin:10px}
-header p{color:#bdc8d8}
-main{max-width:420px;margin:10px auto;padding:25px}
-.card{background:#1b2940;padding:25px;border-radius:18px}
-h2{text-align:center}
-input{width:100%;padding:14px;margin:9px 0;border:1px solid #45536b;border-radius:9px;background:#101827;color:white;font-size:16px}
-button{width:100%;padding:14px;margin-top:12px;border:0;border-radius:9px;background:#55d6be;color:#101827;font-size:17px;font-weight:bold}
-.secondary{background:#34445f;color:white}
-.note{text-align:center;color:#aab8ca;font-size:13px;margin-top:20px}
-#message{text-align:center;color:#55d6be;margin-top:15px}
+header{padding:16px;background:#1b2940;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+.logo{font-size:27px;font-weight:bold;color:#55d6be}
+select,input,textarea{background:#101827;color:white;border:1px solid #45536b;border-radius:9px;padding:12px}
+button{border:0;border-radius:9px;padding:12px;background:#55d6be;color:#101827;font-weight:bold;cursor:pointer}
+main{max-width:650px;margin:auto;padding:16px}
+.card{background:#1b2940;padding:18px;border-radius:15px;margin-bottom:15px}
+input,textarea{width:100%;margin:7px 0}
+textarea{min-height:80px;resize:vertical}
+h1,h2{margin-top:5px}
+h1{color:#55d6be}
+#message{text-align:center;color:#55d6be}
+nav{position:sticky;bottom:0;background:#1b2940;display:flex;justify-content:space-around;padding:12px 3px;z-index:5}
+nav button{background:transparent;color:white;padding:8px 5px;font-size:12px}
+nav button.active{color:#55d6be}
+.post{background:#26364e;padding:15px;border-radius:12px;margin-top:12px}
+.muted{color:#aab8ca;font-size:13px}
+.hidden{display:none!important}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions button{background:#34445f;color:white}
+#auth{max-width:420px;margin:40px auto;padding:20px}
+#auth .card{padding:25px}
+#feed{margin-bottom:20px}
 </style>
 </head>
 <body>
-<header>
-<h1>YOU ARE</h1>
-<p>Be yourself. Be connected.</p>
-</header>
-<main>
-<div class="card">
-<h2>Welcome to YOU ARE</h2>
-<p>Create your account or sign in.</p>
 
+<header>
+<div class="logo">YOU ARE</div>
+<select id="language" onchange="changeLanguage()">
+<option value="en">English</option>
+<option value="fr">Français</option>
+<option value="ar">العربية</option>
+</select>
+</header>
+
+<section id="auth">
+<div class="card">
+<h2 id="welcome">Welcome to YOU ARE</h2>
+<p id="intro">Create your account or sign in.</p>
 <input id="email" type="email" placeholder="Email address">
 <input id="password" type="password" placeholder="Password">
-
-<button onclick="signIn()">Sign In</button>
-<button class="secondary" onclick="signUp()">Create Account</button>
-
+<button style="width:100%" onclick="signIn()" id="loginBtn">Sign In</button>
+<button style="width:100%;margin-top:10px" onclick="signUp()" id="registerBtn">Create Account</button>
 <p id="message"></p>
-<p class="note">Your world. Your identity. YOU ARE.</p>
 </div>
+</section>
+
+<section id="app" class="hidden">
+<main>
+
+<section id="home">
+<div class="card">
+<h2 id="homeTitle">Your world</h2>
+<p id="composerTitle">Share something with the world</p>
+<textarea id="postText" placeholder="What's happening?"></textarea>
+<button onclick="publishPost()" id="publishBtn">Publish</button>
+</div>
+<div id="feed"></div>
+</section>
+
+<section id="videos" class="hidden">
+<div class="card">
+<h2 id="videoTitle">Short Videos</h2>
+<p id="videoInfo">Discover videos from around the world.</p>
+<p class="muted">Video publishing and playback will be connected in the next development stage.</p>
+</div>
+</section>
+
+<section id="explore" class="hidden">
+<div class="card">
+<h2 id="exploreTitle">Explore</h2>
+<p id="exploreInfo">Discover people and ideas around the world.</p>
+<input id="searchPeople" placeholder="Search people">
+</div>
+</section>
+
+<section id="messages" class="hidden">
+<div class="card">
+<h2 id="messagesTitle">Messages</h2>
+<p id="messagesInfo">Your private conversations will appear here.</p>
+</div>
+</section>
+
+<section id="profile" class="hidden">
+<div class="card">
+<h2 id="profileTitle">My Profile</h2>
+<p id="userEmail"></p>
+<p id="profileInfo">Your personal space on YOU ARE.</p>
+<button onclick="signOut()" id="logoutBtn">Sign Out</button>
+</div>
+</section>
+
 </main>
 
+<nav>
+<button class="active" onclick="showPage('home',this)">⌂<br><span data-en="Home" data-fr="Accueil" data-ar="الرئيسية">Home</span></button>
+<button onclick="showPage('videos',this)">▶<br><span data-en="Videos" data-fr="Vidéos" data-ar="فيديوهات">Videos</span></button>
+<button onclick="showPage('explore',this)">⌕<br><span data-en="Explore" data-fr="Découvrir" data-ar="اكتشاف">Explore</span></button>
+<button onclick="showPage('messages',this)">✉<br><span data-en="Messages" data-fr="Messages" data-ar="الرسائل">Messages</span></button>
+<button onclick="showPage('profile',this)">♙<br><span data-en="Profile" data-fr="Profil" data-ar="حسابي">Profile</span></button>
+</nav>
+</section>
+
 <script>
-const SUPABASE_URL = "https://jrphyjulvglhcomokwlz.supabase.co";
-const SUPABASE_KEY = "sb_publishable_YKxcN3ToIE83BK75YYUypw_OxaOi79q";
+const SUPABASE_URL="https://jrphyjulvglhcomokwlz.supabase.co";
+const SUPABASE_KEY="sb_publishable_YKxcN3ToIE83BK75YYUypw_OxaOi79q";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const db = window.supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY
-);
+let currentUser=null;
+let posts=[];
 
-async function signUp(){
-const email = document.getElementById("email").value;
-const password = document.getElementById("password").value;
+const translations={
+en:{
+welcome:"Welcome to YOU ARE",intro:"Create your account or sign in.",
+login:"Sign In",register:"Create Account",home:"Your world",
+composer:"Share something with the world",placeholder:"What's happening?",
+publish:"Publish",video:"Short Videos",
+videoInfo:"Discover videos from around the world.",
+explore:"Explore",exploreInfo:"Discover people and ideas around the world.",
+messages:"Messages",messagesInfo:"Your private conversations will appear here.",
+profile:"My Profile",profileInfo:"Your personal space on YOU ARE.",
+logout:"Sign Out",posted:"Your post has been published!"
+},
+fr:{
+welcome:"Bienvenue sur YOU ARE",intro:"Créez votre compte ou connectez-vous.",
+login:"Connexion",register:"Créer un compte",home:"Votre monde",
+composer:"Partagez avec le monde",placeholder:"Que se passe-t-il ?",
+publish:"Publier",video:"Vidéos courtes",
+videoInfo:"Découvrez des vidéos du monde entier.",
+explore:"Découvrir",exploreInfo:"Découvrez des personnes et des idées.",
+messages:"Messages",messagesInfo:"Vos conversations privées apparaîtront ici.",
+profile:"Mon profil",profileInfo:"Votre espace personnel sur YOU ARE.",
+logout:"Déconnexion",posted:"Votre publication a été publiée !"
+},
+ar:{
+welcome:"مرحباً بك في YOU ARE",intro:"أنشئ حسابك أو سجل الدخول.",
+login:"تسجيل الدخول",register:"إنشاء حساب",home:"عالمك",
+composer:"شارك شيئاً مع العالم",placeholder:"بماذا تفكر؟",
+publish:"نشر",video:"فيديوهات قصيرة",
+videoInfo:"اكتشف فيديوهات من جميع أنحاء العالم.",
+explore:"اكتشاف",exploreInfo:"اكتشف أشخاصاً وأفكاراً جديدة.",
+messages:"الرسائل",messagesInfo:"ستظهر محادثاتك الخاصة هنا.",
+profile:"ملفي الشخصي",profileInfo:"مساحتك الشخصية على YOU ARE.",
+logout:"تسجيل الخروج",posted:"تم نشر منشورك!"
+}
+};
 
-if(!email || password.length < 6){
-document.getElementById("message").textContent =
-"Enter your email and a password of at least 6 characters.";
-return;
+function changeLanguage(){
+const lang=document.getElementById("language").value;
+const t=translations[lang];
+document.documentElement.lang=lang;
+document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+document.getElementById("welcome").textContent=t.welcome;
+document.getElementById("intro").textContent=t.intro;
+document.getElementById("loginBtn").textContent=t.login;
+document.getElementById("registerBtn").textContent=t.register;
+document.getElementById("homeTitle").textContent=t.home;
+document.getElementById("composerTitle").textContent=t.composer;
+document.getElementById("postText").placeholder=t.placeholder;
+document.getElementById("publishBtn").textContent=t.publish;
+document.getElementById("videoTitle").textContent=t.video;
+document.getElementById("videoInfo").textContent=t.videoInfo;
+document.getElementById("exploreTitle").textContent=t.explore;
+document.getElementById("exploreInfo").textContent=t.exploreInfo;
+document.getElementById("messagesTitle").textContent=t.messages;
+document.getElementById("messagesInfo").textContent=t.messagesInfo;
+document.getElementById("profileTitle").textContent=t.profile;
+document.getElementById("profileInfo").textContent=t.profileInfo;
+document.getElementById("logoutBtn").textContent=t.logout;
+document.querySelectorAll("nav span").forEach(s=>{
+s.textContent=s.dataset[lang];
+});
 }
 
-const {data,error} = await db.auth.signUp({
-email:email,
-password:password
+async function signUp(){
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+const msg=document.getElementById("message");
+if(!email||password.length<6){
+msg.textContent="Enter a valid email and password (6 characters minimum).";
+return;
+}
+msg.textContent="Creating account...";
+const {error}=await db.auth.signUp({
+email,password,
+options:{emailRedirectTo:"https://houssemcosta1.github.io/You-are/"}
 });
-
-document.getElementById("message").textContent =
-error ? error.message :
-"Account created! Check your email to confirm your account.";
+msg.textContent=error?error.message:"Account created! Check your email to confirm.";
 }
 
 async function signIn(){
-const email = document.getElementById("email").value;
-const password = document.getElementById("password").value;
-
-const {data,error} = await db.auth.signInWithPassword({
-email:email,
-password:password
-});
-
-document.getElementById("message").textContent =
-error ? error.message : "Welcome to YOU ARE!";
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+const msg=document.getElementById("message");
+msg.textContent="Signing in...";
+const {data,error}=await db.auth.signInWithPassword({email,password});
+if(error){msg.textContent=error.message;return;}
+currentUser=data.user;
+openApp();
 }
+
+async function signOut(){
+await db.auth.signOut();
+currentUser=null;
+document.getElementById("app").classList.add("hidden");
+document.getElementById("auth").classList.remove("hidden");
+}
+
+function openApp(){
+document.getElementById("auth").classList.add("hidden");
+document.getElementById("app").classList.remove("hidden");
+document.getElementById("userEmail").textContent=currentUser.email;
+showPage("home",document.querySelector("nav button"));
+}
+
+function showPage(name,button){
+["home","videos","explore","messages","profile"].forEach(id=>{
+document.getElementById(id).classList.toggle("hidden",id!==name);
+});
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+if(button)button.classList.add("active");
+}
+
+function publishPost(){
+const input=document.getElementById("postText");
+const value=input.value.trim();
+if(!value)return;
+posts.unshift({text:value,email:currentUser.email,date:new Date().toLocaleString()});
+input.value="";
+renderPosts();
+alert(translations[document.getElementById("language").value].posted);
+}
+
+function renderPosts(){
+const feed=document.getElementById("feed");
+feed.innerHTML="";
+posts.forEach(post=>{
+const article=document.createElement("article");
+article.className="post";
+const author=document.createElement("strong");
+author.textContent=post.email;
+const date=document.createElement("p");
+date.className="muted";
+date.textContent=post.date;
+const content=document.createElement("p");
+content.textContent=post.text;
+article.append(author,date,content);
+feed.appendChild(article);
+});
+}
+
+db.auth.getSession().then(({data})=>{
+if(data.session){
+currentUser=data.session.user;
+openApp();
+}
+});
 </script>
 </body>
 </html>
