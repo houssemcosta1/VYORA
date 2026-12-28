@@ -157,116 +157,191 @@ logout:"تسجيل الخروج",posted:"تم نشر منشورك!"
 }
 };
 
+
 function changeLanguage(){
-const lang=document.getElementById("language").value;
-const t=translations[lang];
-document.documentElement.lang=lang;
-document.documentElement.dir=lang==="ar"?"rtl":"ltr";
-document.getElementById("welcome").textContent=t.welcome;
-document.getElementById("intro").textContent=t.intro;
-document.getElementById("loginBtn").textContent=t.login;
-document.getElementById("registerBtn").textContent=t.register;
-document.getElementById("homeTitle").textContent=t.home;
-document.getElementById("composerTitle").textContent=t.composer;
-document.getElementById("postText").placeholder=t.placeholder;
-document.getElementById("publishBtn").textContent=t.publish;
-document.getElementById("videoTitle").textContent=t.video;
-document.getElementById("videoInfo").textContent=t.videoInfo;
-document.getElementById("exploreTitle").textContent=t.explore;
-document.getElementById("exploreInfo").textContent=t.exploreInfo;
-document.getElementById("messagesTitle").textContent=t.messages;
-document.getElementById("messagesInfo").textContent=t.messagesInfo;
-document.getElementById("profileTitle").textContent=t.profile;
-document.getElementById("profileInfo").textContent=t.profileInfo;
-document.getElementById("logoutBtn").textContent=t.logout;
-document.querySelectorAll("nav span").forEach(s=>{
-s.textContent=s.dataset[lang];
-});
+  const lang = document.getElementById("language").value;
+  const t = translations[lang];
+
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+
+  document.getElementById("welcome").textContent = t.welcome;
+  document.getElementById("intro").textContent = t.intro;
+  document.getElementById("loginBtn").textContent = t.login;
+  document.getElementById("registerBtn").textContent = t.register;
+  document.getElementById("homeTitle").textContent = t.home;
+  document.getElementById("composerTitle").textContent = t.composer;
+  document.getElementById("postText").placeholder = t.placeholder;
+  document.getElementById("publishBtn").textContent = t.publish;
+  document.getElementById("videoTitle").textContent = t.video;
+  document.getElementById("videoInfo").textContent = t.videoInfo;
+  document.getElementById("exploreTitle").textContent = t.explore;
+  document.getElementById("exploreInfo").textContent = t.exploreInfo;
+  document.getElementById("messagesTitle").textContent = t.messages;
+  document.getElementById("messagesInfo").textContent = t.messagesInfo;
+  document.getElementById("profileTitle").textContent = t.profile;
+  document.getElementById("profileInfo").textContent = t.profileInfo;
+  document.getElementById("logoutBtn").textContent = t.logout;
+
+  document.querySelectorAll("nav span").forEach(s => {
+    s.textContent = s.dataset[lang];
+  });
 }
 
 async function signUp(){
-const email=document.getElementById("email").value.trim();
-const password=document.getElementById("password").value;
-const msg=document.getElementById("message");
-if(!email||password.length<6){
-msg.textContent="Enter a valid email and password (6 characters minimum).";
-return;
-}
-msg.textContent="Creating account...";
-const {error}=await db.auth.signUp({
-email,password,
-options:{emailRedirectTo:"https://houssemcosta1.github.io/You-are/"}
-});
-msg.textContent=error?error.message:"Account created! Check your email to confirm.";
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const msg = document.getElementById("message");
+
+  if(!email || password.length < 6){
+    msg.textContent = "Enter a valid email and password (6 characters minimum).";
+    return;
+  }
+
+  msg.textContent = "Creating account...";
+
+  const {error} = await db.auth.signUp({
+    email,
+    password,
+    options: {
+      emailRedirectTo: "https://houssemcosta1.github.io/You-are/"
+    }
+  });
+
+  msg.textContent = error
+    ? error.message
+    : "Account created! Check your email to confirm.";
 }
 
 async function signIn(){
-const email=document.getElementById("email").value.trim();
-const password=document.getElementById("password").value;
-const msg=document.getElementById("message");
-msg.textContent="Signing in...";
-const {data,error}=await db.auth.signInWithPassword({email,password});
-if(error){msg.textContent=error.message;return;}
-currentUser=data.user;
-openApp();
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const msg = document.getElementById("message");
+
+  msg.textContent = "Signing in...";
+
+  const {data, error} = await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if(error){
+    msg.textContent = error.message;
+    return;
+  }
+
+  currentUser = data.user;
+  openApp();
 }
 
 async function signOut(){
-await db.auth.signOut();
-currentUser=null;
-document.getElementById("app").classList.add("hidden");
-document.getElementById("auth").classList.remove("hidden");
+  await db.auth.signOut();
+  currentUser = null;
+
+  document.getElementById("app").classList.add("hidden");
+  document.getElementById("auth").classList.remove("hidden");
 }
 
 function openApp(){
-document.getElementById("auth").classList.add("hidden");
-document.getElementById("app").classList.remove("hidden");
-document.getElementById("userEmail").textContent=currentUser.email;
-showPage("home",document.querySelector("nav button"));
+  document.getElementById("auth").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+  document.getElementById("userEmail").textContent = currentUser.email;
+
+  showPage("home", document.querySelector("nav button"));
+  renderPosts();
 }
 
-function showPage(name,button){
-["home","videos","explore","messages","profile"].forEach(id=>{
-document.getElementById(id).classList.toggle("hidden",id!==name);
+function showPage(name, button){
+  ["home", "videos", "explore", "messages", "profile"].forEach(id => {
+    document.getElementById(id).classList.toggle("hidden", id !== name);
+  });
+
+  document.querySelectorAll("nav button").forEach(b => {
+    b.classList.remove("active");
+  });
+
+  if(button) button.classList.add("active");
+
+  if(name === "home") renderPosts();
+}
+
+async function publishPost(){
+  const input = document.getElementById("postText");
+  const value = input.value.trim();
+
+  if(!value) return;
+
+  if(!currentUser){
+    alert("Please log in first");
+    return;
+  }
+
+  const publishButton = document.getElementById("publishBtn");
+  publishButton.disabled = true;
+
+  const {error} = await db
+    .from("posts")
+    .insert({
+      user_id: currentUser.id,
+      content: value,
+      author_email: currentUser.email
+    });
+
+  publishButton.disabled = false;
+
+  if(error){
+    alert("Publish error: " + error.message);
+    return;
+  }
+
+  input.value = "";
+  await renderPosts();
+
+  alert(translations[document.getElementById("language").value].posted);
+}
+
+async function renderPosts(){
+  const feed = document.getElementById("feed");
+
+  if(!feed) return;
+
+  feed.textContent = "Loading posts...";
+
+  const {data, error} = await db
+    .from("posts")
+    .select("id, content, author_email, created_at")
+    .order("created_at", {ascending: false});
+
+  if(error){
+    feed.textContent = "Error loading posts: " + error.message;
+    return;
+  }
+
+  feed.innerHTML = "";
+
+  data.forEach(post => {
+    const article = document.createElement("article");
+    article.className = "post";
+
+    const author = document.createElement("strong");
+    author.textContent = post.author_email || "YOU ARE member";
+
+    const date = document.createElement("p");
+    date.className = "muted";
+    date.textContent = new Date(post.created_at).toLocaleString();
+
+    const content = document.createElement("p");
+    content.textContent = post.content;
+
+    article.append(author, date, content);
+    feed.appendChild(article);
+  });
+}
+
+db.auth.getSession().then(({data}) => {
+  if(data.session){
+    currentUser = data.session.user;
+    openApp();
+  }
 });
-document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
-if(button)button.classList.add("active");
-}
 
-function publishPost(){
-const input=document.getElementById("postText");
-const value=input.value.trim();
-if(!value)return;
-posts.unshift({text:value,email:currentUser.email,date:new Date().toLocaleString()});
-input.value="";
-renderPosts();
-alert(translations[document.getElementById("language").value].posted);
-}
-
-function renderPosts(){
-const feed=document.getElementById("feed");
-feed.innerHTML="";
-posts.forEach(post=>{
-const article=document.createElement("article");
-article.className="post";
-const author=document.createElement("strong");
-author.textContent=post.email;
-const date=document.createElement("p");
-date.className="muted";
-date.textContent=post.date;
-const content=document.createElement("p");
-content.textContent=post.text;
-article.append(author,date,content);
-feed.appendChild(article);
-});
-}
-
-db.auth.getSession().then(({data})=>{
-if(data.session){
-currentUser=data.session.user;
-openApp();
-}
-});
-</script>
-</body>
-</html>
