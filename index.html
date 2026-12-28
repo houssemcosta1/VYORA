@@ -217,21 +217,35 @@ async function signIn(){
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
   const msg = document.getElementById("message");
+  const button = document.getElementById("loginBtn");
 
-  msg.textContent = "Signing in...";
-
-  const {data, error} = await db.auth.signInWithPassword({
-    email,
-    password
-  });
-
-  if(error){
-    msg.textContent = error.message;
+  if(!email || !password){
+    msg.textContent = "Enter your email and password.";
     return;
   }
 
-  currentUser = data.user;
-  openApp();
+  button.disabled = true;
+  msg.textContent = "Signing in...";
+
+  try {
+    const {data, error} = await db.auth.signInWithPassword({
+      email: email,
+      password: password
+    });
+
+    if(error){
+      msg.textContent = error.message;
+      return;
+    }
+
+    currentUser = data.user;
+    openApp();
+
+  } catch(error) {
+    msg.textContent = "Connection error: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
 }
 
 async function signOut(){
