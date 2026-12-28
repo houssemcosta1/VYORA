@@ -1,9 +1,11 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>YOU ARE</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101827;color:white;font-family:Arial,sans-serif}
@@ -17,6 +19,7 @@ input{width:100%;padding:14px;margin:9px 0;border:1px solid #45536b;border-radiu
 button{width:100%;padding:14px;margin-top:12px;border:0;border-radius:9px;background:#55d6be;color:#101827;font-size:17px;font-weight:bold}
 .secondary{background:#34445f;color:white}
 .note{text-align:center;color:#aab8ca;font-size:13px;margin-top:20px}
+#message{text-align:center;color:#55d6be;margin-top:15px}
 </style>
 </head>
 <body>
@@ -28,12 +31,59 @@ button{width:100%;padding:14px;margin-top:12px;border:0;border-radius:9px;backgr
 <div class="card">
 <h2>Welcome to YOU ARE</h2>
 <p>Create your account or sign in.</p>
-<input type="email" placeholder="Email address">
-<input type="password" placeholder="Password">
-<button onclick="alert('Account system coming soon!')">Sign In</button>
-<button class="secondary" onclick="alert('Registration coming soon!')">Create Account</button>
+
+<input id="email" type="email" placeholder="Email address">
+<input id="password" type="password" placeholder="Password">
+
+<button onclick="signIn()">Sign In</button>
+<button class="secondary" onclick="signUp()">Create Account</button>
+
+<p id="message"></p>
 <p class="note">Your world. Your identity. YOU ARE.</p>
 </div>
 </main>
+
+<script>
+const SUPABASE_URL = "https://jrphyjulvglhcomokwlz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_YKxcN3ToIE83BK75YYUypw_OxaOi79q";
+
+const db = window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
+
+async function signUp(){
+const email = document.getElementById("email").value;
+const password = document.getElementById("password").value;
+
+if(!email || password.length < 6){
+document.getElementById("message").textContent =
+"Enter your email and a password of at least 6 characters.";
+return;
+}
+
+const {data,error} = await db.auth.signUp({
+email:email,
+password:password
+});
+
+document.getElementById("message").textContent =
+error ? error.message :
+"Account created! Check your email to confirm your account.";
+}
+
+async function signIn(){
+const email = document.getElementById("email").value;
+const password = document.getElementById("password").value;
+
+const {data,error} = await db.auth.signInWithPassword({
+email:email,
+password:password
+});
+
+document.getElementById("message").textContent =
+error ? error.message : "Welcome to YOU ARE!";
+}
+</script>
 </body>
 </html>
