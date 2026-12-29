@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VYORA 2.0 — Your World</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --bg:#080A12;
+  --panel:#111522;
+  --panel2:#191F30;
+  --text:#F5F5F7;
+  --muted:#A0A7B8;
+  --accent:#E8BD63;
+  --border:#303344;
+}
+body[data-theme="blue"] {
+  --bg:#07172C;--panel:#10243D;--panel2:#173252;
+  --text:#F5F8FF;--muted:#A8BCD5;--accent:#398BFF;--border:#28496B;
+}
+body[data-theme="purple"] {
+  --bg:#180D27;--panel:#241535;--panel2:#322047;
+  --text:#FAF5FF;--muted:#C1AFCF;--accent:#C084FC;--border:#49315E;
+}
+body[data-theme="emerald"] {
+  --bg:#071D1B;--panel:#102B27;--panel2:#193B34;
+  --text:#F0FFF9;--muted:#A4C8BA;--accent:#34D399;--border:#28574C;
+}
+body[data-theme="sunset"] {
+  --bg:#26120C;--panel:#351C13;--panel2:#472719;
+  --text:#FFF7F0;--muted:#D5B6A4;--accent:#FB923C;--border:#65402B;
+}
+body[data-theme="light"] {
+  --bg:#F1F3F8;--panel:#FFFFFF;--panel2:#E4E8F0;
+  --text:#172033;--muted:#64748B;--accent:#334155;--border:#CBD5E1;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,sans-serif;transition:.25s;
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+header{
+  height:70px;padding:0 5%;display:flex;align-items:center;
+  justify-content:space-between;border-bottom:1px solid var(--border);
+  background:var(--panel);position:sticky;top:0;z-index:10;
+}
+.logo{font-size:27px;font-weight:900;letter-spacing:4px;color:var(--accent)}
+.logo span{font-size:10px;display:block;letter-spacing:3px;color:var(--muted)}
+select,.field{
+  background:var(--panel2);color:var(--text);
+  border:1px solid var(--border);padding:11px;border-radius:10px;
+}
+button.primary{
+  background:var(--accent);color:#171717;border:0;
+  padding:12px 20px;border-radius:10px;font-weight:bold;
+}
+button.secondary{
+  background:var(--panel2);color:var(--text);
+  border:1px solid var(--border);padding:10px 15px;border-radius:10px;
+}
+.layout{
+  max-width:1250px;margin:25px auto;padding:0 16px;
+  display:grid;grid-template-columns:220px minmax(0,1fr) 230px;gap:20px;
+}
+.panel{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:17px;padding:18px;margin-bottom:16px;
+}
+nav button{
+  display:block;width:100%;text-align:left;margin:5px 0;
+  padding:13px;border:0;border-radius:10px;
+  background:transparent;color:var(--text);
+}
+nav button:hover,nav button.active{background:var(--panel2);color:var(--accent)}
+h1,h2,h3{margin-top:0}
+.muted{color:var(--muted)}
+.hero{
+  padding:30px;background:linear-gradient(130deg,var(--panel),var(--panel2));
+  border:1px solid var(--border);border-radius:20px;margin-bottom:18px;
+}
+.hero h1{font-size:clamp(28px,5vw,45px);margin-bottom:10px}
+.hero strong{color:var(--accent)}
+.auth{
+  max-width:420px;margin:65px auto;padding:25px;
+  background:var(--panel);border:1px solid var(--border);border-radius:18px;
+}
+.auth input{display:block;width:100%;margin:12px 0}
+.auth button{width:100%;margin-top:10px}
+.section{display:none}
+.section.active{display:block}
+.theme-list{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.theme{
+  min-height:48px;border:1px solid var(--border);
+  border-radius:10px;color:var(--text);background:var(--panel2);
+}
+.theme.selected{outline:2px solid var(--accent)}
+#message{margin-top:12px;color:var(--accent);font-size:14px}
+footer{text-align:center;padding:30px;color:var(--muted)}
+@media(max-width:850px){
+  .layout{grid-template-columns:1fr}
+  .rightbar{display:none}
+  .sidebar nav{display:grid;grid-template-columns:repeat(3,1fr)}
+  nav button{text-align:center;font-size:13px;padding:10px 4px}
+}
+@media(max-width:480px){
+  header{padding:0 12px}
+  .logo{font-size:21px}
+  .theme-list{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+
+<body data-theme="gold">
+
+<header>
+  <div class="logo">VYORA<span>YOUR WORLD. YOUR PEOPLE.</span></div>
+  <div>
+    <select id="language" onchange="changeLanguage(this.value)">
+      <option value="en">English</option>
+      <option value="fr">Français</option>
+      <option value="ar">العربية</option>
+    </select>
+    <button class="secondary" id="logout" onclick="signOut()" hidden>Logout</button>
+  </div>
+</header>
+
+<div id="auth" class="auth">
+  <h2>Welcome to <span style="color:var(--accent)">VYORA</span></h2>
+  <p class="muted">Your world. Your people.</p>
+  <input class="field" id="email" type="email" placeholder="Email">
+  <input class="field" id="password" type="password" placeholder="Password">
+  <button class="primary" onclick="signIn()">Sign in</button>
+  <button class="secondary" onclick="signUp()">Create account</button>
+  <div id="message"></div>
+</div>
+
+<div id="app" class="layout" hidden>
+  <aside class="sidebar">
+    <div class="panel">
+      <h3 id="menuTitle">Menu</h3>
+      <nav>
+        <button class="active" onclick="showPage('home',this)">⌂ Home</button>
+        <button onclick="showPage('videos',this)">▶ Videos</button>
+        <button onclick="showPage('live',this)">● Live</button>
+        <button onclick="showPage('explore',this)">⌕ Explore</button>
+        <button onclick="showPage('messages',this)">✉ Messages</button>
+        <button onclick="showPage('stories',this)">◉ Stories</button>
+        <button onclick="showPage('groups',this)">◎ Groups</button>
+        <button onclick="showPage('profile',this)">♙ Profile</button>
+        <button onclick="showPage('settings',this)">⚙ Settings</button>
+      </nav>
+    </div>
+  </aside>
+
+  <main>
+    <section class="section active" id="home">
+      <div class="hero">
+        <h1>YOUR WORLD.<br><strong>YOUR PEOPLE.</strong></h1>
+        <p class="muted">A new world of social connection.</p>
+      </div>
+      <div class="panel">
+        <h2>Welcome to VYORA 2.0</h2>
+        <p class="muted">Your new social experience starts here.</p>
+        <p>مرحبا بك في عالم VYORA.</p>
+      </div>
+    </section>
+
+    <section class="section" id="videos">
+      <div class="panel"><h2>Videos</h2><p class="muted">Video platform — integration coming in the next development stage.</p></div>
+    </section>
+    <section class="section" id="live">
+      <div class="panel"><h2>VYORA LIVE</h2><p class="muted">LiveKit camera and microphone integration is not connected yet.</p></div>
+    </section>
+    <section class="section" id="explore">
+      <div class="panel"><h2>Explore</h2><p class="muted">Discover content and people — coming soon.</p></div>
+    </section>
+    <section class="section" id="messages">
+      <div class="panel"><h2>Messages</h2><p class="muted">Private messaging — coming soon.</p></div>
+    </section>
+    <section class="section" id="stories">
+      <div class="panel"><h2>Stories</h2><p class="muted">Stories — coming soon.</p></div>
+    </section>
+    <section class="section" id="groups">
+      <div class="panel"><h2>Groups</h2><p class="muted">Community groups — coming soon.</p></div>
+    </section>
+    <section class="section" id="profile">
+      <div class="panel"><h2>My Profile</h2><p id="profileEmail" class="muted"></p></div>
+    </section>
+
+    <section class="section" id="settings">
+      <div class="panel">
+        <h2>Appearance</h2>
+        <p class="muted">Choose your VYORA color theme.</p>
+        <div class="theme-list">
+          <button class="theme" data-theme-choice="gold" onclick="chooseTheme('gold')">GOLD</button>
+          <button class="theme" data-theme-choice="blue" onclick="chooseTheme('blue')">BLUE</button>
+          <button class="theme" data-theme-choice="purple" onclick="chooseTheme('purple')">PURPLE</button>
+          <button class="theme" data-theme-choice="emerald" onclick="chooseTheme('emerald')">EMERALD</button>
+          <button class="theme" data-theme-choice="sunset" onclick="chooseTheme('sunset')">SUNSET</button>
+          <button class="theme" data-theme-choice="light" onclick="chooseTheme('light')">LIGHT</button>
+        </div>
+        <p id="themeStatus" class="muted"></p>
+      </div>
+    </section>
+  </main>
+
+  <aside class="rightbar">
+    <div class="panel">
+      <h3>VYORA 2.0</h3>
+      <p class="muted">A global social platform.</p>
+      <p style="color:var(--accent)">Midnight + Gold</p>
+    </div>
+  </aside>
+</div>
+
+<footer>VYORA 2.0 © 2026</footer>
+
+<script>
+const SUPABASE_URL = "https://jrphyjulvglhcomokwlz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_YKxcN3ToIE83BK75YYUypw_OxaOi79q";
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let currentUser = null;
+let currentTheme = "gold";
+let currentLanguage = "en";
+
+const translations = {
+ en:{menu:"Menu",home:"Home",logout:"Logout",saved:"Theme saved.",saveError:"Could not save theme."},
+ fr:{menu:"Menu",home:"Accueil",logout:"Déconnexion",saved:"Thème enregistré.",saveError:"Impossible d'enregistrer le thème."},
+ ar:{menu:"القائمة",home:"الرئيسية",logout:"تسجيل الخروج",saved:"تم حفظ اللون.",saveError:"تعذر حفظ اللون."}
+};
+
+function tr(key){
+ return (translations[currentLanguage] || translations.en)[key] || translations.en[key] || key;
+}
+
+function applyTheme(theme){
+ const allowed = ["gold","blue","purple","emerald","sunset","light"];
+ currentTheme = allowed.includes(theme) ? theme : "gold";
+ document.body.dataset.theme = currentTheme;
+ document.querySelectorAll("[data-theme-choice]").forEach(button=>{
+   button.classList.toggle("selected",button.dataset.themeChoice === currentTheme);
+ });
+}
+
+function applyLanguage(language){
+ currentLanguage = ["en","fr","ar"].includes(language) ? language : "en";
+ document.documentElement.lang = currentLanguage;
+ document.documentElement.dir = currentLanguage === "ar" ? "rtl" : "ltr";
+ document.getElementById("language").value = currentLanguage;
+ document.getElementById("menuTitle").textContent = tr("menu");
+ document.getElementById("logout").textContent = tr("logout");
+}
+
+function changeLanguage(language){
+ applyLanguage(language);
+ savePreferences();
+}
+
+async function savePreferences(){
+ if(!currentUser) return;
+ const {error} = await db.from("user_preferences").upsert({
+   user_id:currentUser.id,
+   theme:currentTheme,
+   language:currentLanguage,
+   updated_at:new Date().toISOString()
+ });
+ if(error) console.error("Preference save error:",error.message);
+}
+
+async function loadPreferences(){
+ const {data,error} = await db.from("user_preferences")
+   .select("theme,language")
+   .eq("user_id",currentUser.id)
+   .maybeSingle();
+
+ if(error){
+   console.error("Preference load error:",error.message);
+   applyTheme("gold");
+   applyLanguage("en");
+   return;
+ }
+
+ applyTheme(data?.theme || "gold");
+ applyLanguage(data?.language || "en");
+}
+
+async function chooseTheme(theme){
+ applyTheme(theme);
+ localStorage.setItem("vyora-theme",theme);
+ const status = document.getElementById("themeStatus");
+ status.textContent = currentUser ? "" : "Preview only — sign in to save your theme.";
+ if(currentUser){
+   const {error} = await db.from("user_preferences").upsert({
+     user_id:currentUser.id,
+     theme:currentTheme,
+     language:currentLanguage,
+     updated_at:new Date().toISOString()
+   });
+   status.textContent = error ? tr("saveError") : tr("saved");
+   if(error) console.error(error.message);
+ }
+}
+
+async function signUp(){
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+ showMessage("Creating account...");
+ const {error} = await db.auth.signUp({email,password});
+ showMessage(error ? error.message : "Account created. Check your email to confirm.");
+}
+
+async function signIn(){
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+ showMessage("Signing in...");
+ const {data,error} = await db.auth.signInWithPassword({email,password});
+ if(error){showMessage(error.message);return;}
+ currentUser = data.user;
+ await openApp();
+}
+
+async function signOut(){
+ await db.auth.signOut();
+ currentUser = null;
+ document.getElementById("app").hidden = true;
+ document.getElementById("auth").hidden = false;
+ document.getElementById("logout").hidden = true;
+}
+
+async function openApp(){
+ document.getElementById("auth").hidden = true;
+ document.getElementById("app").hidden = false;
+ document.getElementById("logout").hidden = false;
+ document.getElementById("profileEmail").textContent = currentUser.email || "";
+ await loadPreferences();
+}
+
+function showMessage(message){
+ document.getElementById("message").textContent = message;
+}
+
+function showPage(name,button){
+ document.querySelectorAll(".section").forEach(section=>{
+   section.classList.toggle("active",section.id === name);
+ });
+ document.querySelectorAll("nav button").forEach(item=>item.classList.remove("active"));
+ if(button) button.classList.add("active");
+}
+
+async function start(){
+ const {data} = await db.auth.getSession();
+ if(data.session){
+   currentUser = data.session.user;
+   await openApp();
+ }else{
+   const savedTheme = localStorage.getItem("vyora-theme") || "gold";
+   applyTheme(savedTheme);
+   applyLanguage("en");
+ }
+}
+
+start();
+</script>
+</body>
+</html>
