@@ -1,239 +1,266 @@
+
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#080A12">
-<title>VYORA 2.0 — Your World. Your People.</title>
+<meta name="theme-color" content="#07172c">
+<title>VYORA GLOBAL — Your World. Your People.</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#080A12;--panel:#111522;--panel2:#191F30;--text:#F5F5F7;--muted:#A0A7B8;--accent:#E8BD63;--border:#303344;--danger:#ff647c}
-body[data-theme="blue"]{--bg:#07172C;--panel:#10243D;--panel2:#173252;--text:#F5F8FF;--muted:#A8BCD5;--accent:#398BFF;--border:#28496B}
-body[data-theme="purple"]{--bg:#180D27;--panel:#241535;--panel2:#322047;--text:#FAF5FF;--muted:#C1AFCF;--accent:#C084FC;--border:#49315E}
-body[data-theme="emerald"]{--bg:#071D1B;--panel:#102B27;--panel2:#193B34;--text:#F0FFF9;--muted:#A4C8BA;--accent:#34D399;--border:#28574C}
-body[data-theme="sunset"]{--bg:#26120C;--panel:#351C13;--panel2:#472719;--text:#FFF7F0;--muted:#D5B6A4;--accent:#FB923C;--border:#65402B}
-body[data-theme="light"]{--bg:#F1F3F8;--panel:#FFFFFF;--panel2:#E4E8F0;--text:#172033;--muted:#64748B;--accent:#334155;--border:#CBD5E1}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;transition:background .2s,color .2s}
-button,input,textarea,select{font:inherit}button{cursor:pointer}
-.topbar{height:68px;position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 max(16px,calc((100% - 1220px)/2));gap:14px}
-.brand{font-weight:900;letter-spacing:4px;color:var(--accent);font-size:25px}.tagline{font-size:9px;letter-spacing:2px;color:var(--muted);display:block}
-.top-actions{display:flex;align-items:center;gap:8px}.wrap{max-width:1220px;margin:24px auto;padding:0 16px}.layout{display:grid;grid-template-columns:220px minmax(0,1fr) 230px;gap:18px}
-.card{background:var(--panel);border:1px solid var(--border);border-radius:17px;padding:17px;margin-bottom:16px;min-width:0}
-.muted{color:var(--muted)}.accent{color:var(--accent)}h1,h2,h3,p{margin-top:0}h2{font-size:20px}
-.nav button{width:100%;text-align:left;background:transparent;color:var(--text);border:0;border-radius:10px;padding:11px 12px;margin:3px 0}
+:root{
+ --bg:#07172c;
+ --panel:#10243d;
+ --panel2:#173252;
+ --text:#f5f8ff;
+ --muted:#a8bcd5;
+ --accent:#e8bd63;
+ --border:#28496b;
+}
+body[data-theme="purple"]{--bg:#180d27;--panel:#241535;--panel2:#322047;--accent:#c084fc}
+body[data-theme="blue"]{--bg:#07172c;--panel:#10243d;--panel2:#173252;--accent:#398bff}
+body[data-theme="emerald"]{--bg:#071d1b;--panel:#102b27;--panel2:#193b34;--accent:#34d399}
+body[data-theme="sunset"]{--bg:#26120c;--panel:#351c13;--panel2:#472719;--accent:#fb923c}
+body[data-theme="light"]{--bg:#f1f3f8;--panel:#fff;--panel2:#e4e8f0;--text:#172033;--muted:#64748b;--accent:#334155;--border:#cbd5e1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui;min-height:100vh}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+header{height:70px;background:var(--panel);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 5%;position:sticky;top:0;z-index:5}
+.brand{font-size:27px;font-weight:900;letter-spacing:5px;color:var(--accent)}
+.brand small{display:block;font-size:9px;letter-spacing:2px;color:var(--muted)}
+.btn{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px 15px}
+.primary{background:var(--accent);color:#101010;font-weight:bold}
+.wrap{max-width:1200px;margin:30px auto;padding:0 15px}
+.layout{display:grid;grid-template-columns:220px 1fr 220px;gap:18px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:17px;padding:18px;margin-bottom:16px}
+.nav button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--text);padding:13px;border-radius:10px}
 .nav button:hover,.nav button.active{background:var(--panel2);color:var(--accent)}
-.btn{border:1px solid var(--border);background:var(--panel2);color:var(--text);padding:10px 14px;border-radius:10px}
-.btn.primary{background:var(--accent);color:#171717;border-color:var(--accent);font-weight:700}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.field{width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--panel2);color:var(--text);outline:none}
-textarea.field{resize:vertical;min-height:105px}
-.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.spread{justify-content:space-between}
-.auth{max-width:430px;margin:55px auto;padding:25px}.auth .field{margin:8px 0}
-.hero{padding:27px;background:linear-gradient(130deg,var(--panel),var(--panel2));border:1px solid var(--border);border-radius:20px;margin-bottom:16px}
-.hero h1{font-size:clamp(28px,5vw,46px);line-height:1.08;margin-bottom:10px}.hero strong{color:var(--accent)}
-.section{display:none}.section.active{display:block}
-.theme-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.theme-choice{border:1px solid var(--border);border-radius:10px;padding:12px 5px;background:var(--panel2);color:var(--text)}.theme-choice.active{outline:2px solid var(--accent)}
-.post{padding:17px}.post-head{display:flex;justify-content:space-between;gap:10px;align-items:center}.post-author{font-weight:700}.post-date{font-size:12px;color:var(--muted)}.post-content{white-space:pre-wrap;overflow-wrap:anywhere;margin:15px 0}.post-image{display:block;width:100%;max-height:520px;object-fit:contain;background:var(--panel2);border-radius:12px;margin:10px 0}
-.reactions{display:flex;gap:5px;flex-wrap:wrap;margin:12px 0}.reaction{border:1px solid var(--border);background:var(--panel2);color:var(--text);padding:7px 9px;border-radius:20px}.reaction.active{border-color:var(--accent);color:var(--accent)}
-.comment-list{border-top:1px solid var(--border);padding-top:10px;margin-top:12px}.comment{padding:8px 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere}.comment strong{color:var(--accent)}
-.status{font-size:13px;color:var(--accent);min-height:20px}.hidden{display:none!important}.auth-logo{text-align:center;margin-bottom:20px}
-.mobile-nav{display:none}.empty{text-align:center;padding:35px 12px;color:var(--muted)}
-footer{text-align:center;color:var(--muted);padding:30px 12px;font-size:12px}
-[dir="rtl"] .nav button{text-align:right}
-@media(max-width:900px){.layout{grid-template-columns:190px minmax(0,1fr)}.rightbar{display:none}}
-@media(max-width:650px){.wrap{margin:14px auto;padding:0 10px}.layout{display:block}.sidebar{display:none}.topbar{padding:0 12px;height:62px}.brand{font-size:21px}.tagline{font-size:8px}.mobile-nav{display:flex;position:sticky;bottom:0;z-index:6;background:var(--panel);border-top:1px solid var(--border);justify-content:space-around;padding:7px 2px;gap:2px}.mobile-nav button{background:transparent;border:0;color:var(--muted);font-size:10px;padding:7px 1px;flex:1;min-width:0}.mobile-nav button.active{color:var(--accent)}.top-actions select{max-width:105px}.auth{margin:28px 12px}.theme-grid{grid-template-columns:repeat(2,1fr)}}
+.hero{padding:35px;background:linear-gradient(130deg,var(--panel),var(--panel2));border-radius:20px;margin-bottom:18px}
+.hero h1{font-size:clamp(30px,5vw,55px);line-height:1.1}
+.hero strong{color:var(--accent)}
+.muted{color:var(--muted)}
+.field{width:100%;padding:12px;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:10px;margin:7px 0}
+.page{display:none}.page.active{display:block}
+.theme-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.theme-grid button{padding:13px;border-radius:10px;background:var(--panel2);color:var(--text);border:1px solid var(--border)}
+.auth{max-width:420px;margin:70px auto}
+#app{display:none}
+#status{color:var(--accent);min-height:20px}
+.mobile{display:none}
+@media(max-width:850px){
+.layout{grid-template-columns:180px 1fr}.right{display:none}
+}
+@media(max-width:600px){
+.layout{display:block}.left{display:none}
+.mobile{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--panel);justify-content:space-around;padding:12px 3px;z-index:5}
+.mobile button{background:none;border:0;color:var(--text);font-size:11px}
+.wrap{margin:15px auto;padding-bottom:75px}
+.auth{margin:35px 12px}
+}
 </style>
 </head>
-<body data-theme="gold">
-<header class="topbar">
-  <div class="brand">VYORA<span class="tagline">YOUR WORLD. YOUR PEOPLE.</span></div>
-  <div class="top-actions">
-    <select id="language" class="field" style="width:auto;padding:8px" aria-label="Language">
-      <option value="en">English</option><option value="fr">Français</option><option value="ar">العربية</option>
-    </select>
-    <button id="logoutBtn" class="btn hidden" data-i18n="logout">Log out</button>
-  </div>
+<body data-theme="blue">
+
+<header>
+ <div class="brand">VYORA<small>YOUR WORLD. YOUR PEOPLE.</small></div>
+ <div>
+  <select id="lang" class="btn">
+   <option value="en">English</option>
+   <option value="fr">Français</option>
+   <option value="ar">العربية</option>
+  </select>
+  <button id="logout" class="btn" hidden>Logout</button>
+ </div>
 </header>
 
-<section id="authView" class="card auth">
-  <div class="auth-logo"><div class="brand">VYORA</div><p class="muted" data-i18n="tagline">YOUR WORLD. YOUR PEOPLE.</p></div>
-  <h2 data-i18n="welcome">Welcome to VYORA</h2>
-  <p class="muted" data-i18n="signInText">Sign in or create your account.</p>
-  <label class="muted" for="email" data-i18n="email">Email</label><input id="email" class="field" type="email" autocomplete="email">
-  <label class="muted" for="password" data-i18n="password">Password</label><input id="password" class="field" type="password" autocomplete="current-password">
-  <div class="row"><button id="signInBtn" class="btn primary" data-i18n="signIn">Sign in</button><button id="signUpBtn" class="btn" data-i18n="createAccount">Create account</button></div>
-  <p id="authStatus" class="status" role="status"></p>
+<section id="auth" class="card auth">
+ <div class="brand">VYORA</div>
+ <h2>Welcome to VYORA GLOBAL</h2>
+ <p class="muted">One world. One platform. Everyone connected.</p>
+ <input id="email" class="field" type="email" placeholder="Email">
+ <input id="password" class="field" type="password" placeholder="Password">
+ <button class="btn primary" id="login">Sign in</button>
+ <button class="btn" id="register">Create account</button>
+ <p id="status"></p>
 </section>
 
-<div id="appView" class="wrap hidden">
+<div id="app" class="wrap">
  <div class="layout">
-  <aside class="sidebar">
-   <div class="card">
-    <h3 data-i18n="menu">Menu</h3>
-    <nav class="nav" id="sideNav">
-     <button class="active" data-page="home">⌂ <span data-i18n="home">Home</span></button>
-     <button data-page="videos">▶ <span data-i18n="videos">Videos</span></button>
-     <button data-page="live">● <span data-i18n="live">Live</span></button>
-     <button data-page="explore">⌕ <span data-i18n="explore">Explore</span></button>
-     <button data-page="messages">✉ <span data-i18n="messages">Messages</span></button>
-     <button data-page="stories">◉ <span data-i18n="stories">Stories</span></button>
-     <button data-page="groups">◎ <span data-i18n="groups">Groups</span></button>
-     <button data-page="profile">♙ <span data-i18n="profile">Profile</span></button>
-     <button data-page="settings">⚙ <span data-i18n="settings">Settings</span></button>
-    </nav>
-   </div>
+  <aside class="left card">
+   <h3>VYORA MENU</h3>
+   <nav class="nav" id="nav">
+    <button class="active" data-page="home">⌂ Home</button>
+    <button data-page="videos">▶ Videos</button>
+    <button data-page="live">● Live</button>
+    <button data-page="explore">⌕ Explore</button>
+    <button data-page="messages">✉ Messages</button>
+    <button data-page="stories">◉ Stories</button>
+    <button data-page="groups">◎ Groups</button>
+    <button data-page="profile">♙ Profile</button>
+    <button data-page="settings">⚙ Settings</button>
+   </nav>
   </aside>
 
   <main>
-   <section id="page-home" class="section active">
-    <div class="hero"><h1>YOUR WORLD.<br><strong>YOUR PEOPLE.</strong></h1><p class="muted" data-i18n="heroText">A new world of social connection.</p></div>
-    <div class="card">
-     <h2 data-i18n="createPost">Create a post</h2>
-     <textarea id="postText" class="field" maxlength="10000" data-i18n-placeholder="postPlaceholder" placeholder="What's happening?"></textarea>
-     <div class="row spread" style="margin-top:10px">
-      <label class="btn" for="postImage" data-i18n="addImage">Add image</label><input id="postImage" type="file" accept="image/*" class="hidden">
-      <button id="publishBtn" class="btn primary" data-i18n="publish">Publish</button>
-     </div>
-     <p id="postStatus" class="status" role="status"></p>
+   <section id="home" class="page active">
+    <div class="hero">
+     <h1>YOUR WORLD.<br><strong>YOUR PEOPLE.</strong></h1>
+     <p class="muted">Discover a new world of connection.</p>
     </div>
-    <div class="row spread"><h2 data-i18n="feed">Community feed</h2><button id="refreshBtn" class="btn" data-i18n="refresh">Refresh</button></div>
-    <div id="feed"><div class="empty" data-i18n="loading">Loading posts…</div></div>
+    <div class="card">
+     <h2>Create a post</h2>
+     <textarea id="postText" class="field" placeholder="What's happening?"></textarea>
+     <button id="publish" class="btn primary">Publish</button>
+     <p id="postStatus"></p>
+    </div>
+    <h2>Community Feed</h2>
+    <div id="feed" class="muted">Welcome to VYORA GLOBAL.</div>
    </section>
 
-   <section id="page-videos" class="section"><div class="card"><h2 data-i18n="videos">Videos</h2><p class="muted" data-i18n="videoNotice">Video uploads and playback are not connected in this build yet. We will integrate secure large-file uploads and video processing in the next stage.</p></div></section>
-   <section id="page-live" class="section"><div class="card"><h2>VYORA LIVE</h2><p class="muted" data-i18n="liveNotice">LiveKit credentials are configured on the server, but the live room interface and token endpoint must be tested before broadcasting is enabled.</p></div></section>
-   <section id="page-explore" class="section"><div class="card"><h2 data-i18n="explore">Explore</h2><p class="muted" data-i18n="comingSoon">This module will be connected in a later stage.</p></div></section>
-   <section id="page-messages" class="section"><div class="card"><h2 data-i18n="messages">Messages</h2><p class="muted" data-i18n="comingSoon">This module will be connected in a later stage.</p></div></section>
-   <section id="page-stories" class="section"><div class="card"><h2 data-i18n="stories">Stories</h2><p class="muted" data-i18n="comingSoon">This module will be connected in a later stage.</p></div></section>
-   <section id="page-groups" class="section"><div class="card"><h2 data-i18n="groups">Groups</h2><p class="muted" data-i18n="comingSoon">This module will be connected in a later stage.</p></div></section>
-   <section id="page-profile" class="section"><div class="card"><h2 data-i18n="profile">Profile</h2><p id="profileEmail" class="muted"></p></div></section>
-   <section id="page-settings" class="section">
-    <div class="card"><h2 data-i18n="appearance">Appearance</h2><p class="muted" data-i18n="chooseTheme">Choose your color theme. Your choice is saved to your account.</p>
+   <section id="videos" class="page">
+    <div class="card"><h2>VYORA VIDEOS</h2><p class="muted">Video platform — integration phase.</p></div>
+   </section>
+   <section id="live" class="page">
+    <div class="card"><h2>VYORA LIVE</h2><p class="muted">Live streaming — LiveKit integration phase.</p></div>
+   </section>
+   <section id="explore" class="page"><div class="card"><h2>Explore</h2><p>Discover people and content worldwide.</p></div></section>
+   <section id="messages" class="page"><div class="card"><h2>Messages</h2><p>Private messaging integration phase.</p></div></section>
+   <section id="stories" class="page"><div class="card"><h2>Stories</h2><p>Stories integration phase.</p></div></section>
+   <section id="groups" class="page"><div class="card"><h2>Groups</h2><p>Communities integration phase.</p></div></section>
+   <section id="profile" class="page"><div class="card"><h2>My Profile</h2><p id="profileEmail"></p></div></section>
+   <section id="settings" class="page">
+    <div class="card">
+     <h2>Personalize VYORA</h2>
+     <p class="muted">Choose your color.</p>
      <div class="theme-grid">
-      <button class="theme-choice" data-theme="gold">GOLD</button><button class="theme-choice" data-theme="blue">BLUE</button><button class="theme-choice" data-theme="purple">PURPLE</button><button class="theme-choice" data-theme="emerald">EMERALD</button><button class="theme-choice" data-theme="sunset">SUNSET</button><button class="theme-choice" data-theme="light">LIGHT</button>
-     </div><p id="themeStatus" class="status"></p>
+      <button data-theme="blue">BLUE</button>
+      <button data-theme="gold">GOLD</button>
+      <button data-theme="purple">PURPLE</button>
+      <button data-theme="emerald">EMERALD</button>
+      <button data-theme="sunset">SUNSET</button>
+      <button data-theme="light">LIGHT</button>
+     </div>
     </div>
    </section>
   </main>
-  <aside class="rightbar"><div class="card"><h3>VYORA 2.0</h3><p class="muted" data-i18n="sideNote">A global social platform, built step by step.</p><span class="accent">Midnight + Gold</span></div></aside>
+
+  <aside class="right card">
+   <h3>VYORA GLOBAL</h3>
+   <p class="muted">Your world. Your people.</p>
+   <p>Global social platform.</p>
+  </aside>
  </div>
 </div>
 
-<nav id="mobileNav" class="mobile-nav hidden">
- <button class="active" data-page="home">⌂<br><span data-i18n="home">Home</span></button><button data-page="videos">▶<br><span data-i18n="videos">Videos</span></button><button data-page="live">●<br><span data-i18n="live">Live</span></button><button data-page="messages">✉<br><span data-i18n="messages">Messages</span></button><button data-page="profile">♙<br><span data-i18n="profile">Profile</span></button><button data-page="settings">⚙<br><span data-i18n="settings">Settings</span></button>
+<nav class="mobile">
+ <button data-page="home">⌂ Home</button>
+ <button data-page="videos">▶ Videos</button>
+ <button data-page="live">● Live</button>
+ <button data-page="messages">✉ Messages</button>
+ <button data-page="profile">♙ Profile</button>
 </nav>
-<footer>VYORA 2.0 © 2026</footer>
 
 <script>
-/* VYORA CONFIG: public Supabase publishable key only. Never put service-role keys here. */
-const SUPABASE_URL = "https://jrphyjulvglhcomokwlz.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_YKxcN3ToIE83BK75YYUypw_OxaOi79q";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const SUPABASE_URL="https://jrphyjulvglhcomokwlz.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_YKxcN3ToIE83BK75YYUypw_OxaOi79q";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+let user=null;
 
-let currentUser = null;
-let currentTheme = "gold";
-let currentLanguage = "en";
-const themes = ["gold","blue","purple","emerald","sunset","light"];
-const reactionTypes = [
- ["like","❤️"],["love","😍"],["funny","😂"],["wow","😮"],["sad","😢"],["angry","😡"]
-];
-const T = {
- en:{tagline:"YOUR WORLD. YOUR PEOPLE.",welcome:"Welcome to VYORA",signInText:"Sign in or create your account.",email:"Email",password:"Password",signIn:"Sign in",createAccount:"Create account",logout:"Log out",menu:"Menu",home:"Home",videos:"Videos",live:"Live",explore:"Explore",messages:"Messages",stories:"Stories",groups:"Groups",profile:"Profile",settings:"Settings",heroText:"A new world of social connection.",createPost:"Create a post",postPlaceholder:"What's happening?",addImage:"Add image",publish:"Publish",feed:"Community feed",refresh:"Refresh",loading:"Loading posts…",noPosts:"No posts yet. Be the first to share something.",appearance:"Appearance",chooseTheme:"Choose your color theme. Your choice is saved to your account.",sideNote:"A global social platform, built step by step.",videoNotice:"Video uploads and playback are not connected in this build yet. We will integrate secure large-file uploads and video processing in the next stage.",liveNotice:"LiveKit credentials are configured on the server, but the live room interface and token endpoint must be tested before broadcasting is enabled.",comingSoon:"This module will be connected in a later stage.",posted:"Your post was published.",postError:"Could not publish the post.",imageError:"Image upload failed.",saved:"Your preferences were saved.",saveError:"Could not save your preferences.",comment:"Write a comment…",send:"Send",comments:"Comments",delete:"Delete",loginFirst:"Please sign in first.",authError:"Authentication failed.",checkEmail:"Account created. Check your email to confirm.",share:"Share",copied:"Link copied."},
- fr:{tagline:"VOTRE MONDE. VOS PROCHES.",welcome:"Bienvenue sur VYORA",signInText:"Connectez-vous ou créez votre compte.",email:"E-mail",password:"Mot de passe",signIn:"Connexion",createAccount:"Créer un compte",logout:"Déconnexion",menu:"Menu",home:"Accueil",videos:"Vidéos",live:"Direct",explore:"Explorer",messages:"Messages",stories:"Stories",groups:"Groupes",profile:"Profil",settings:"Paramètres",heroText:"Un nouveau monde de liens sociaux.",createPost:"Créer une publication",postPlaceholder:"Quoi de neuf ?",addImage:"Ajouter une image",publish:"Publier",feed:"Fil communautaire",refresh:"Actualiser",loading:"Chargement…",noPosts:"Aucune publication. Soyez le premier à partager.",appearance:"Apparence",chooseTheme:"Choisissez votre thème. Il sera enregistré sur votre compte.",sideNote:"Une plateforme sociale mondiale, construite étape par étape.",videoNotice:"Le téléversement et la lecture vidéo ne sont pas encore connectés. L'intégration suivra.",liveNotice:"Les identifiants LiveKit sont configurés côté serveur, mais l'interface et le point d'accès doivent être testés avant le direct.",comingSoon:"Ce module sera connecté dans une prochaine étape.",posted:"Votre publication a été publiée.",postError:"Impossible de publier.",imageError:"Échec du téléversement de l'image.",saved:"Préférences enregistrées.",saveError:"Impossible d'enregistrer les préférences.",comment:"Écrire un commentaire…",send:"Envoyer",comments:"Commentaires",delete:"Supprimer",loginFirst:"Connectez-vous d'abord.",authError:"Échec de l'authentification.",checkEmail:"Compte créé. Vérifiez votre e-mail.",share:"Partager",copied:"Lien copié."},
- ar:{tagline:"عالمك. ناسك.",welcome:"مرحباً بك في VYORA",signInText:"سجّل الدخول أو أنشئ حسابك.",email:"البريد الإلكتروني",password:"كلمة المرور",signIn:"تسجيل الدخول",createAccount:"إنشاء حساب",logout:"تسجيل الخروج",menu:"القائمة",home:"الرئيسية",videos:"الفيديوهات",live:"بث مباشر",explore:"استكشاف",messages:"الرسائل",stories:"القصص",groups:"المجموعات",profile:"الملف الشخصي",settings:"الإعدادات",heroText:"عالم جديد من التواصل الاجتماعي.",createPost:"إنشاء منشور",postPlaceholder:"ماذا يحدث؟",addImage:"إضافة صورة",publish:"نشر",feed:"منشورات المجتمع",refresh:"تحديث",loading:"جارٍ تحميل المنشورات…",noPosts:"لا توجد منشورات بعد. كن أول من يشارك.",appearance:"المظهر",chooseTheme:"اختر لونك. سيتم حفظ اختيارك في حسابك.",sideNote:"منصة اجتماعية عالمية نبنيها خطوة بخطوة.",videoNotice:"رفع الفيديوهات وتشغيلها غير مربوطين في هذه النسخة بعد. سنضيف الرفع الآمن ومعالجة الفيديو في المرحلة التالية.",liveNotice:"إعدادات LiveKit موجودة على الخادم، لكن واجهة البث ونقطة إصدار الرمز تحتاجان إلى الاختبار قبل تفعيل البث.",comingSoon:"سيتم ربط هذه الميزة في مرحلة لاحقة.",posted:"تم نشر منشورك.",postError:"تعذر نشر المنشور.",imageError:"فشل رفع الصورة.",saved:"تم حفظ إعداداتك.",saveError:"تعذر حفظ الإعدادات.",comment:"اكتب تعليقاً…",send:"إرسال",comments:"التعليقات",delete:"حذف",loginFirst:"يرجى تسجيل الدخول أولاً.",authError:"فشل تسجيل الدخول.",checkEmail:"تم إنشاء الحساب. تحقق من بريدك لتأكيده.",share:"مشاركة",copied:"تم نسخ الرابط."}
-};
-function t(k){return (T[currentLanguage]||T.en)[k]||T.en[k]||k}
-function setStatus(id,msg){const el=document.getElementById(id);if(el)el.textContent=msg}
-function applyTheme(theme){currentTheme=themes.includes(theme)?theme:"gold";document.body.dataset.theme=currentTheme;document.querySelectorAll("[data-theme]").forEach(b=>b.classList.toggle("active",b.dataset.theme===currentTheme))}
-function applyLanguage(lang){currentLanguage=["en","fr","ar"].includes(lang)?lang:"en";document.documentElement.lang=currentLanguage;document.documentElement.dir=currentLanguage==="ar"?"rtl":"ltr";document.getElementById("language").value=currentLanguage;document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(t(k))el.textContent=t(k)});document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>el.placeholder=t(el.dataset.i18nPlaceholder))}
-async function savePreferences(){if(!currentUser)return;const {error}=await db.from("user_preferences").upsert({user_id:currentUser.id,theme:currentTheme,language:currentLanguage,updated_at:new Date().toISOString()},{onConflict:"user_id"});if(error){console.error(error);setStatus("themeStatus",t("saveError"))}else setStatus("themeStatus",t("saved"))}
-async function loadPreferences(){const {data,error}=await db.from("user_preferences").select("theme,language").eq("user_id",currentUser.id).maybeSingle();if(error){console.error("Preferences:",error.message);applyTheme("gold");applyLanguage("en");return}applyTheme(data?.theme||"gold");applyLanguage(data?.language||"en")}
-async function changeLanguage(){applyLanguage(document.getElementById("language").value);await savePreferences();/* Theme is not changed by language selection. */}
-async function chooseTheme(theme){applyTheme(theme);await savePreferences()}
-function showPage(name){document.querySelectorAll(".section").forEach(s=>s.classList.toggle("active",s.id==="page-"+name));document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===name));if(name==="home")loadPosts()}
-document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
-document.querySelectorAll("[data-theme]").forEach(b=>b.addEventListener("click",()=>chooseTheme(b.dataset.theme)));
-document.getElementById("language").addEventListener("change",changeLanguage);
-
-async function signIn(){const email=document.getElementById("email").value.trim(),password=document.getElementById("password").value;setStatus("authStatus","…");const {data,error}=await db.auth.signInWithPassword({email,password});if(error){setStatus("authStatus",error.message);return}currentUser=data.user;await enterApp()}
-async function signUp(){const email=document.getElementById("email").value.trim(),password=document.getElementById("password").value;if(password.length<6){setStatus("authStatus","Password must be at least 6 characters.");return}const {data,error}=await db.auth.signUp({email,password});setStatus("authStatus",error?error.message:t("checkEmail"));if(!error&&data.session){currentUser=data.user;await enterApp()}}
-async function signOut(){await db.auth.signOut();currentUser=null;document.getElementById("appView").classList.add("hidden");document.getElementById("mobileNav").classList.add("hidden");document.getElementById("authView").classList.remove("hidden");document.getElementById("logoutBtn").classList.add("hidden")}
-async function enterApp(){document.getElementById("authView").classList.add("hidden");document.getElementById("appView").classList.remove("hidden");document.getElementById("mobileNav").classList.remove("hidden");document.getElementById("logoutBtn").classList.remove("hidden");document.getElementById("profileEmail").textContent=currentUser.email||"";await loadPreferences();await loadPosts()}
-document.getElementById("signInBtn").addEventListener("click",signIn);document.getElementById("signUpBtn").addEventListener("click",signUp);document.getElementById("logoutBtn").addEventListener("click",signOut);
-
-async function publishPost(){
- if(!currentUser){setStatus("postStatus",t("loginFirst"));return}
- const content=document.getElementById("postText").value.trim(),file=document.getElementById("postImage").files[0];
- if(!content&&!file){setStatus("postStatus",t("postError"));return}
- const btn=document.getElementById("publishBtn");btn.disabled=true;setStatus("postStatus","…");
- let image_url=null;
- if(file){
-  if(!file.type.startsWith("image/")){setStatus("postStatus",t("imageError"));btn.disabled=false;return}
-  if(file.size>5*1024*1024){setStatus("postStatus","Image must be 5 MB or smaller.");btn.disabled=false;return}
-  const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");
-  const path=`${currentUser.id}/${Date.now()}.${ext}`;
-  const {error:uploadError}=await db.storage.from("posts").upload(path,file,{upsert:false,contentType:file.type});
-  if(uploadError){setStatus("postStatus",t("imageError")+" "+uploadError.message);btn.disabled=false;return}
-  const {data:urlData}=db.storage.from("posts").getPublicUrl(path);image_url=urlData.publicUrl;
- }
- const {error}=await db.from("v2_posts").insert({user_id:currentUser.id,content,image_url});
- btn.disabled=false;
- if(error){setStatus("postStatus",t("postError")+" "+error.message);return}
- document.getElementById("postText").value="";document.getElementById("postImage").value="";setStatus("postStatus",t("posted"));await loadPosts()
+function status(message){
+ document.getElementById("status").textContent=message;
 }
-document.getElementById("publishBtn").addEventListener("click",publishPost);
-document.getElementById("refreshBtn").addEventListener("click",loadPosts);
-
-function safeText(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function formatDate(value){try{return new Date(value).toLocaleString(currentLanguage)}catch{return ""}}
+function enter(){
+ document.getElementById("auth").style.display="none";
+ document.getElementById("app").style.display="block";
+ document.getElementById("logout").hidden=false;
+ document.getElementById("profileEmail").textContent=user?.email||"";
+ loadPosts();
+}
+async function login(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ status("Connecting...");
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error){status(error.message);return}
+ user=data.user;enter();
+}
+async function register(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ if(password.length<6){status("Password must contain at least 6 characters.");return}
+ const {data,error}=await db.auth.signUp({email,password});
+ if(error){status(error.message);return}
+ if(data.session){user=data.user;enter()}
+ else status("Account created. Check your email.");
+}
+async function logout(){
+ await db.auth.signOut();
+ user=null;
+ document.getElementById("app").style.display="none";
+ document.getElementById("auth").style.display="block";
+ document.getElementById("logout").hidden=true;
+}
+async function publish(){
+ const content=document.getElementById("postText").value.trim();
+ if(!content)return;
+ const {error}=await db.from("v2_posts").insert({
+ user_id:user.id,content,image_url:null
+ });
+ if(error){document.getElementById("postStatus").textContent=error.message;return}
+ document.getElementById("postText").value="";
+ document.getElementById("postStatus").textContent="Published!";
+ loadPosts();
+}
 async function loadPosts(){
- const feed=document.getElementById("feed");feed.innerHTML=`<div class="empty">${safeText(t("loading"))}</div>`;
- const {data:posts,error}=await db.from("v2_posts").select("id,user_id,content,image_url,created_at").order("created_at",{ascending:false}).limit(50);
- if(error){feed.innerHTML=`<div class="card status">${safeText(error.message)}</div>`;return}
- if(!posts?.length){feed.innerHTML=`<div class="empty">${safeText(t("noPosts"))}</div>`;return}
- const ids=posts.map(p=>p.id);
- const [{data:reactions,error:reErr},{data:comments,error:comErr}]=await Promise.all([
-  db.from("v2_post_reactions").select("post_id,user_id,reaction_type").in("post_id",ids),
-  db.from("v2_post_comments").select("id,post_id,user_id,content,created_at").in("post_id",ids).order("created_at",{ascending:true})
- ]);
- if(reErr||comErr)console.warn(reErr?.message||comErr?.message);
+ const feed=document.getElementById("feed");
+ feed.textContent="Loading...";
+ const {data,error}=await db.from("v2_posts")
+ .select("id,content,created_at")
+ .order("created_at",{ascending:false}).limit(30);
+ if(error){feed.textContent=error.message;return}
  feed.innerHTML="";
- for(const post of posts){
-  const mine=(reactions||[]).find(r=>r.post_id===post.id&&r.user_id===currentUser.id);
-  const postReactions=(reactions||[]).filter(r=>r.post_id===post.id);
-  const postComments=(comments||[]).filter(c=>c.post_id===post.id);
-  const article=document.createElement("article");article.className="card post";
-  const reactionButtons=reactionTypes.map(([type,emoji])=>`<button class="reaction ${mine?.reaction_type===type?"active":""}" data-react="${type}" data-id="${post.id}">${emoji} <span>${postReactions.filter(r=>r.reaction_type===type).length}</span></button>`).join("");
-  const image=post.image_url?`<img class="post-image" src="${safeText(post.image_url)}" alt="Post image" loading="lazy">`:"";
-  const commentHtml=postComments.map(c=>`<div class="comment"><strong>${c.user_id===currentUser.id?"You":"Member"}</strong> · ${safeText(c.content)} <span class="post-date">${safeText(formatDate(c.created_at))}</span></div>`).join("");
-  article.innerHTML=`<div class="post-head"><div><div class="post-author">VYORA member</div><div class="post-date">${safeText(formatDate(post.created_at))}</div></div><button class="btn" data-share="${post.id}">${safeText(t("share"))}</button></div><div class="post-content">${safeText(post.content)}</div>${image}<div class="reactions">${reactionButtons}</div><div class="comment-list"><strong>${safeText(t("comments"))}</strong><div>${commentHtml}</div><div class="row" style="margin-top:9px"><input class="field" data-comment-input="${post.id}" placeholder="${safeText(t("comment"))}" style="flex:1;min-width:120px"><button class="btn primary" data-comment-send="${post.id}">${safeText(t("send"))}</button></div></div>`;
-  feed.appendChild(article);
- }
+ if(!data?.length){feed.textContent="No posts yet.";return}
+ data.forEach(post=>{
+  const card=document.createElement("article");
+  card.className="card";
+  const text=document.createElement("p");
+  text.textContent=post.content;
+  const date=document.createElement("small");
+  date.className="muted";
+  date.textContent=new Date(post.created_at).toLocaleString();
+  card.append(date,text);
+  feed.appendChild(card);
+ });
 }
-document.getElementById("feed").addEventListener("click",async e=>{
- const react=e.target.closest("[data-react]");if(react){await setReaction(Number(react.dataset.id),react.dataset.react);return}
- const send=e.target.closest("[data-comment-send]");if(send){await sendComment(Number(send.dataset.commentSend));return}
- const share=e.target.closest("[data-share]");if(share){const url=location.origin+location.pathname+"#post-"+share.dataset.share;try{await navigator.clipboard.writeText(url);setStatus("postStatus",t("copied"))}catch{setStatus("postStatus",url)}}
+document.getElementById("login").onclick=login;
+document.getElementById("register").onclick=register;
+document.getElementById("logout").onclick=logout;
+document.getElementById("publish").onclick=publish;
+
+document.querySelectorAll("[data-page]").forEach(button=>{
+ button.onclick=()=>{
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById(button.dataset.page).classList.add("active");
+  document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===button.dataset.page));
+ };
 });
-async function setReaction(postId,type){
- const {data:existing,error:readError}=await db.from("v2_post_reactions").select("id,reaction_type").eq("post_id",postId).eq("user_id",currentUser.id).maybeSingle();
- if(readError){alert(readError.message);return}
- let result;
- if(existing?.reaction_type===type)result=await db.from("v2_post_reactions").delete().eq("id",existing.id);
- else if(existing)result=await db.from("v2_post_reactions").update({reaction_type:type}).eq("id",existing.id);
- else result=await db.from("v2_post_reactions").insert({post_id:postId,user_id:currentUser.id,reaction_type:type});
- if(result.error)alert(result.error.message);else await loadPosts()
-}
-async function sendComment(postId){
- const input=document.querySelector(`[data-comment-input="${postId}"]`),content=input?.value.trim();if(!content)return;
- const {error}=await db.from("v2_post_comments").insert({post_id:postId,user_id:currentUser.id,content});
- if(error){alert(error.message);return}await loadPosts()
-}
+document.querySelectorAll("[data-theme]").forEach(button=>{
+ button.onclick=()=>{
+  document.body.dataset.theme=button.dataset.theme;
+  localStorage.setItem("vyora-theme",button.dataset.theme);
+ };
+});
+document.getElementById("lang").onchange=e=>{
+ const lang=e.target.value;
+ document.documentElement.lang=lang;
+ document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+};
+document.body.dataset.theme=localStorage.getItem("vyora-theme")||"blue";
+
 async function start(){
- const {data,error}=await db.auth.getSession();
- if(error)console.warn(error.message);
- if(data?.session){currentUser=data.session.user;await enterApp()}
- else{applyTheme("gold");applyLanguage("en")}
+ const {data}=await db.auth.getSession();
+ if(data?.session){user=data.session.user;enter()}
 }
 start();
 </script>
