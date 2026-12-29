@@ -1,268 +1,274 @@
-
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="ar">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#07172c">
-<title>VYORA GLOBAL — Your World. Your People.</title>
+<title>VYORA GLOBAL</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
- --bg:#07172c;
- --panel:#10243d;
- --panel2:#173252;
- --text:#f5f8ff;
- --muted:#a8bcd5;
- --accent:#e8bd63;
- --border:#28496b;
+ --bg:#080808;
+ --panel:#151515;
+ --panel2:#202020;
+ --gold:#D4AF37;
+ --text:#ffffff;
+ --muted:#aaaaaa;
 }
-body[data-theme="purple"]{--bg:#180d27;--panel:#241535;--panel2:#322047;--accent:#c084fc}
-body[data-theme="blue"]{--bg:#07172c;--panel:#10243d;--panel2:#173252;--accent:#398bff}
-body[data-theme="emerald"]{--bg:#071d1b;--panel:#102b27;--panel2:#193b34;--accent:#34d399}
-body[data-theme="sunset"]{--bg:#26120c;--panel:#351c13;--panel2:#472719;--accent:#fb923c}
-body[data-theme="light"]{--bg:#f1f3f8;--panel:#fff;--panel2:#e4e8f0;--text:#172033;--muted:#64748b;--accent:#334155;--border:#cbd5e1}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui;min-height:100vh}
-button,input,textarea,select{font:inherit}
-button{cursor:pointer}
-header{height:70px;background:var(--panel);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 5%;position:sticky;top:0;z-index:5}
-.brand{font-size:27px;font-weight:900;letter-spacing:5px;color:var(--accent)}
-.brand small{display:block;font-size:9px;letter-spacing:2px;color:var(--muted)}
-.btn{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px 15px}
-.primary{background:var(--accent);color:#101010;font-weight:bold}
-.wrap{max-width:1200px;margin:30px auto;padding:0 15px}
-.layout{display:grid;grid-template-columns:220px 1fr 220px;gap:18px}
-.card{background:var(--panel);border:1px solid var(--border);border-radius:17px;padding:18px;margin-bottom:16px}
-.nav button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--text);padding:13px;border-radius:10px}
-.nav button:hover,.nav button.active{background:var(--panel2);color:var(--accent)}
-.hero{padding:35px;background:linear-gradient(130deg,var(--panel),var(--panel2));border-radius:20px;margin-bottom:18px}
-.hero h1{font-size:clamp(30px,5vw,55px);line-height:1.1}
-.hero strong{color:var(--accent)}
-.muted{color:var(--muted)}
-.field{width:100%;padding:12px;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:10px;margin:7px 0}
-.page{display:none}.page.active{display:block}
-.theme-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.theme-grid button{padding:13px;border-radius:10px;background:var(--panel2);color:var(--text);border:1px solid var(--border)}
-.auth{max-width:420px;margin:70px auto}
-#app{display:none}
-#status{color:var(--accent);min-height:20px}
-.mobile{display:none}
-@media(max-width:850px){
-.layout{grid-template-columns:180px 1fr}.right{display:none}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Arial,sans-serif;
 }
-@media(max-width:600px){
-.layout{display:block}.left{display:none}
-.mobile{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--panel);justify-content:space-around;padding:12px 3px;z-index:5}
-.mobile button{background:none;border:0;color:var(--text);font-size:11px}
-.wrap{margin:15px auto;padding-bottom:75px}
-.auth{margin:35px 12px}
+header{
+ position:sticky;top:0;z-index:10;
+ background:#111;border-bottom:1px solid #333;
+ padding:12px 20px;display:flex;
+ align-items:center;justify-content:space-between;
+}
+.logo{font-size:27px;font-weight:bold;color:var(--gold)}
+header span{font-size:12px;color:#ccc}
+main{max-width:950px;margin:auto;padding:16px}
+.card{
+ background:var(--panel);padding:16px;
+ border:1px solid #303030;border-radius:12px;
+ margin-bottom:15px;
+}
+input,textarea,select{
+ width:100%;padding:12px;margin:6px 0;
+ background:#222;color:white;
+ border:1px solid #444;border-radius:8px;
+}
+textarea{min-height:90px}
+button{
+ background:var(--gold);color:#111;
+ border:0;border-radius:8px;
+ padding:12px;font-weight:bold;
+ cursor:pointer;margin:4px;
+}
+.secondary{background:#292929;color:white}
+nav{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:7px;margin-bottom:15px;
+}
+nav button{background:#202020;color:white}
+nav button.active{background:var(--gold);color:#111}
+.story-list{
+ display:flex;gap:12px;overflow-x:auto;
+ padding:8px 0;
+}
+.story{
+ min-width:85px;height:110px;
+ background:#292929;border:1px solid var(--gold);
+ border-radius:12px;display:flex;
+ align-items:center;justify-content:center;
+ color:var(--gold);font-size:13px;
+}
+.post{padding:14px 0;border-bottom:1px solid #333}
+.post img{width:100%;border-radius:10px;margin-top:10px}
+.small{color:var(--muted);font-size:12px}
+.hidden{display:none}
+#status{color:var(--gold)}
+@media(min-width:700px){
+ nav{grid-template-columns:repeat(6,1fr)}
 }
 </style>
 </head>
-<body data-theme="blue">
+<body>
 
 <header>
- <div class="brand">VYORA<small>YOUR WORLD. YOUR PEOPLE.</small></div>
  <div>
-  <select id="lang" class="btn">
-   <option value="en">English</option>
-   <option value="fr">Français</option>
-   <option value="ar">العربية</option>
-  </select>
-  <button id="logout" class="btn" hidden>Logout</button>
+  <div class="logo">VYORA</div>
+  <span>YOUR WORLD. YOUR PEOPLE.</span>
  </div>
+ <span>GLOBAL</span>
 </header>
 
-<section id="auth" class="card auth">
- <div class="brand">VYORA</div>
- <h2>Welcome to VYORA GLOBAL</h2>
- <p class="muted">One world. One platform. Everyone connected.</p>
- <input id="email" class="field" type="email" placeholder="Email">
- <input id="password" class="field" type="password" placeholder="Password">
- <button class="btn primary" id="login">Sign in</button>
- <button class="btn" id="register">Create account</button>
+<main>
+<section id="auth" class="card">
+ <h2>Welcome to VYORA</h2>
+ <input id="email" type="email" placeholder="Email">
+ <input id="password" type="password" placeholder="Password">
+ <button onclick="signIn()">Sign in</button>
+ <button onclick="signUp()">Create account</button>
  <p id="status"></p>
 </section>
 
-<div id="app" class="wrap">
- <div class="layout">
-  <aside class="left card">
-   <h3>VYORA MENU</h3>
-   <nav class="nav" id="nav">
-    <button class="active" data-page="home">⌂ Home</button>
-    <button data-page="videos">▶ Videos</button>
-    <button data-page="live">● Live</button>
-    <button data-page="explore">⌕ Explore</button>
-    <button data-page="messages">✉ Messages</button>
-    <button data-page="stories">◉ Stories</button>
-    <button data-page="groups">◎ Groups</button>
-    <button data-page="profile">♙ Profile</button>
-    <button data-page="settings">⚙ Settings</button>
-   </nav>
-  </aside>
-
-  <main>
-   <section id="home" class="page active">
-    <div class="hero">
-     <h1>YOUR WORLD.<br><strong>YOUR PEOPLE.</strong></h1>
-     <p class="muted">Discover a new world of connection.</p>
-    </div>
-    <div class="card">
-     <h2>Create a post</h2>
-     <textarea id="postText" class="field" placeholder="What's happening?"></textarea>
-     <button id="publish" class="btn primary">Publish</button>
-     <p id="postStatus"></p>
-    </div>
-    <h2>Community Feed</h2>
-    <div id="feed" class="muted">Welcome to VYORA GLOBAL.</div>
-   </section>
-
-   <section id="videos" class="page">
-    <div class="card"><h2>VYORA VIDEOS</h2><p class="muted">Video platform — integration phase.</p></div>
-   </section>
-   <section id="live" class="page">
-    <div class="card"><h2>VYORA LIVE</h2><p class="muted">Live streaming — LiveKit integration phase.</p></div>
-   </section>
-   <section id="explore" class="page"><div class="card"><h2>Explore</h2><p>Discover people and content worldwide.</p></div></section>
-   <section id="messages" class="page"><div class="card"><h2>Messages</h2><p>Private messaging integration phase.</p></div></section>
-   <section id="stories" class="page"><div class="card"><h2>Stories</h2><p>Stories integration phase.</p></div></section>
-   <section id="groups" class="page"><div class="card"><h2>Groups</h2><p>Communities integration phase.</p></div></section>
-   <section id="profile" class="page"><div class="card"><h2>My Profile</h2><p id="profileEmail"></p></div></section>
-   <section id="settings" class="page">
-    <div class="card">
-     <h2>Personalize VYORA</h2>
-     <p class="muted">Choose your color.</p>
-     <div class="theme-grid">
-      <button data-theme="blue">BLUE</button>
-      <button data-theme="gold">GOLD</button>
-      <button data-theme="purple">PURPLE</button>
-      <button data-theme="emerald">EMERALD</button>
-      <button data-theme="sunset">SUNSET</button>
-      <button data-theme="light">LIGHT</button>
-     </div>
-    </div>
-   </section>
-  </main>
-
-  <aside class="right card">
-   <h3>VYORA GLOBAL</h3>
-   <p class="muted">Your world. Your people.</p>
-   <p>Global social platform.</p>
-  </aside>
+<section id="app" class="hidden">
+ <div class="card">
+  <span id="welcome"></span>
+  <button class="secondary" onclick="signOut()">Logout</button>
  </div>
-</div>
 
-<nav class="mobile">
- <button data-page="home">⌂ Home</button>
- <button data-page="videos">▶ Videos</button>
- <button data-page="live">● Live</button>
- <button data-page="messages">✉ Messages</button>
- <button data-page="profile">♙ Profile</button>
-</nav>
+ <nav>
+  <button class="active" onclick="page('home',this)">⌂ Home</button>
+  <button onclick="page('videos',this)">▶ Videos</button>
+  <button onclick="page('live',this)">● Live</button>
+  <button onclick="page('messages',this)">✉ Messages</button>
+  <button onclick="page('groups',this)">♧ Groups</button>
+  <button onclick="page('profile',this)">♙ Profile</button>
+ </nav>
+
+ <section id="home" class="page">
+  <div class="card">
+   <h3>Stories</h3>
+   <div class="story-list">
+    <div class="story">+ Add Story</div>
+    <div class="story">Stories</div>
+    <div class="story">Friends</div>
+    <div class="story">Explore</div>
+   </div>
+  </div>
+
+  <div class="card">
+   <h3>What's happening?</h3>
+   <textarea id="content" placeholder="Share something with the world..."></textarea>
+   <input id="photo" type="file" accept="image/*">
+   <button onclick="publish()">Publish</button>
+   <p id="postStatus" class="small"></p>
+  </div>
+
+  <div class="card">
+   <h3>Latest posts</h3>
+   <div id="feed">Loading...</div>
+  </div>
+ </section>
+
+ <section id="videos" class="page hidden card">
+  <h2>Videos</h2>
+  <p>Discover videos from around the world.</p>
+ </section>
+
+ <section id="live" class="page hidden card">
+  <h2>Live</h2>
+  <p>Live streaming is coming soon.</p>
+ </section>
+
+ <section id="messages" class="page hidden card">
+  <h2>Messages</h2>
+  <p>Private messaging is coming soon.</p>
+ </section>
+
+ <section id="groups" class="page hidden card">
+  <h2>Groups</h2>
+  <p>Discover communities around the world.</p>
+ </section>
+
+ <section id="profile" class="page hidden card">
+  <h2>My Profile</h2>
+  <p id="profileEmail"></p>
+ </section>
+</section>
+</main>
 
 <script>
-const SUPABASE_URL="https://jrphyjulvglhcomokwlz.supabase.co";
-const SUPABASE_ANON_KEY="sb_publishable_YKxcN3ToIE83BK75YYUypw_OxaOi79q";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-let user=null;
+const db=window.supabase.createClient(
+ "https://jrphyjulvglhcomokwlz.supabase.co",
+ "sb_publishable_YKxcN3ToIE83BK75YYUypw_OxaOi79q"
+);
+let currentUser=null;
 
-function status(message){
- document.getElementById("status").textContent=message;
-}
-function enter(){
- document.getElementById("auth").style.display="none";
- document.getElementById("app").style.display="block";
- document.getElementById("logout").hidden=false;
- document.getElementById("profileEmail").textContent=user?.email||"";
- loadPosts();
-}
-async function login(){
+async function signUp(){
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
- status("Connecting...");
+ const {error}=await db.auth.signUp({email,password});
+ document.getElementById("status").textContent=
+ error?error.message:"Account created. Check your email.";
+}
+
+async function signIn(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
  const {data,error}=await db.auth.signInWithPassword({email,password});
- if(error){status(error.message);return}
- user=data.user;enter();
+ if(error){document.getElementById("status").textContent=error.message;return;}
+ currentUser=data.user;
+ await openApp();
 }
-async function register(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
- if(password.length<6){status("Password must contain at least 6 characters.");return}
- const {data,error}=await db.auth.signUp({email,password});
- if(error){status(error.message);return}
- if(data.session){user=data.user;enter()}
- else status("Account created. Check your email.");
-}
-async function logout(){
+
+async function signOut(){
  await db.auth.signOut();
- user=null;
- document.getElementById("app").style.display="none";
- document.getElementById("auth").style.display="block";
- document.getElementById("logout").hidden=true;
+ location.reload();
 }
+
+async function openApp(){
+ document.getElementById("auth").classList.add("hidden");
+ document.getElementById("app").classList.remove("hidden");
+ document.getElementById("welcome").textContent=currentUser.email;
+ document.getElementById("profileEmail").textContent=currentUser.email;
+ await loadPosts();
+}
+
+function page(id,btn){
+ document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+ document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+ btn.classList.add("active");
+ if(id==="home")loadPosts();
+}
+
 async function publish(){
- const content=document.getElementById("postText").value.trim();
- if(!content)return;
+ const content=document.getElementById("content").value.trim();
+ const file=document.getElementById("photo").files[0];
+ const status=document.getElementById("postStatus");
+ if(!content&&!file){status.textContent="Write something or choose a photo.";return;}
+ status.textContent="Publishing...";
+ let image_url=null;
+
+ if(file){
+  const path=currentUser.id+"/"+Date.now()+"_"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const {data,error}=await db.storage.from("posts").upload(path,file);
+  if(error){status.textContent=error.message;return;}
+  image_url=db.storage.from("posts").getPublicUrl(data.path).data.publicUrl;
+ }
+
  const {error}=await db.from("v2_posts").insert({
- user_id:user.id,content,image_url:null
+  user_id:currentUser.id,
+  user:currentUser.email,
+  content,
+  image_url
  });
- if(error){document.getElementById("postStatus").textContent=error.message;return}
- document.getElementById("postText").value="";
- document.getElementById("postStatus").textContent="Published!";
- loadPosts();
+ if(error){status.textContent=error.message;return;}
+ document.getElementById("content").value="";
+ document.getElementById("photo").value="";
+ status.textContent="Published!";
+ await loadPosts();
 }
+
 async function loadPosts(){
  const feed=document.getElementById("feed");
  feed.textContent="Loading...";
  const {data,error}=await db.from("v2_posts")
- .select("id,content,created_at")
- .order("created_at",{ascending:false}).limit(30);
- if(error){feed.textContent=error.message;return}
+  .select("*").order("created_at",{ascending:false}).limit(50);
+ if(error){feed.textContent=error.message;return;}
  feed.innerHTML="";
- if(!data?.length){feed.textContent="No posts yet.";return}
- data.forEach(post=>{
-  const card=document.createElement("article");
-  card.className="card";
+ if(!data.length){feed.textContent="No posts yet.";return;}
+ data.forEach(p=>{
+  const article=document.createElement("article");
+  article.className="post";
+  const name=document.createElement("strong");
+  name.textContent=p.user||"VYORA Member";
+  article.appendChild(name);
   const text=document.createElement("p");
-  text.textContent=post.content;
-  const date=document.createElement("small");
-  date.className="muted";
-  date.textContent=new Date(post.created_at).toLocaleString();
-  card.append(date,text);
-  feed.appendChild(card);
+  text.textContent=p.content||"";
+  article.appendChild(text);
+  if(p.image_url){
+   const img=document.createElement("img");
+   img.src=p.image_url;
+   img.alt="Post";
+   article.appendChild(img);
+  }
+  const date=document.createElement("p");
+  date.className="small";
+  date.textContent=p.created_at?new Date(p.created_at).toLocaleString():"";
+  article.appendChild(date);
+  feed.appendChild(article);
  });
 }
-document.getElementById("login").onclick=login;
-document.getElementById("register").onclick=register;
-document.getElementById("logout").onclick=logout;
-document.getElementById("publish").onclick=publish;
 
-document.querySelectorAll("[data-page]").forEach(button=>{
- button.onclick=()=>{
-  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-  document.getElementById(button.dataset.page).classList.add("active");
-  document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===button.dataset.page));
- };
-});
-document.querySelectorAll("[data-theme]").forEach(button=>{
- button.onclick=()=>{
-  document.body.dataset.theme=button.dataset.theme;
-  localStorage.setItem("vyora-theme",button.dataset.theme);
- };
-});
-document.getElementById("lang").onchange=e=>{
- const lang=e.target.value;
- document.documentElement.lang=lang;
- document.documentElement.dir=lang==="ar"?"rtl":"ltr";
-};
-document.body.dataset.theme=localStorage.getItem("vyora-theme")||"blue";
-
-async function start(){
+async function init(){
  const {data}=await db.auth.getSession();
- if(data?.session){user=data.session.user;enter()}
+ if(data.session){currentUser=data.session.user;await openApp();}
 }
-start();
+init();
 </script>
 </body>
 </html>
