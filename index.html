@@ -1,658 +1,622 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#070B18">
-<title>VYORA — Your World</title>
+<meta name="theme-color" content="#071426">
+<title>VYORA GLOBAL — Your World. Your People.</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
-  --bg:#070B18;
-  --panel:#10182B;
-  --panel2:#151F36;
-  --text:#F4F7FF;
-  --muted:#91A0BC;
-  --blue:#398BFF;
-  --blue2:#76B5FF;
-  --border:#263654;
-  --glow:0 0 25px #287cff35;
+ --bg:#071426;--panel:#10233d;--panel2:#142c49;
+ --text:#f4f7ff;--muted:#9db0ca;--blue:#1877f2;
+ --cyan:#25d6e8;--pink:#fe2c55;--purple:#833ab4;
+ --orange:#f77737;--border:#29415e;
 }
 *{box-sizing:border-box}
-body{
-  margin:0;background:
-  radial-gradient(ellipse at 50% -20%,#16366b55,transparent 55%),
-  var(--bg);
-  color:var(--text);
-  font-family:Inter,Arial,sans-serif;
-}
+body{margin:0;background:var(--bg);color:var(--text);
+ font-family:Arial,sans-serif}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
+header{position:sticky;top:0;z-index:10;background:#091a30;
+ border-bottom:1px solid var(--border);padding:13px 18px;
+ display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:24px;font-weight:900;letter-spacing:2px;
+ background:linear-gradient(90deg,#1877f2,#25d6e8,#fe2c55);
+ color:transparent;background-clip:text}
+.small{font-size:12px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:220px minmax(0,760px) 230px;
+ gap:18px;max-width:1250px;margin:auto;padding:18px}
+nav,.panel,.card{background:var(--panel);border:1px solid var(--border);
+ border-radius:15px;padding:14px;margin-bottom:12px}
+nav button{display:block;width:100%;text-align:left;background:none;
+ color:var(--text);border:0;padding:12px;border-radius:9px}
+nav button:hover,.active{background:#19395f!important}
+button.primary{background:linear-gradient(100deg,#1877f2,#25a9e8);
+ color:white;border:0;border-radius:9px;padding:10px 15px}
+button.secondary{background:#203a59;color:white;border:1px solid var(--border);
+ border-radius:9px;padding:9px 13px}
+button.danger{background:#67283c;color:white;border:0;border-radius:8px;padding:8px}
+input,textarea,select{width:100%;background:#081a30;color:white;
+ border:1px solid var(--border);border-radius:9px;padding:12px;margin:6px 0}
+textarea{min-height:90px;resize:vertical}
+.page{display:none}.page.show{display:block}
+.post-head{display:flex;justify-content:space-between;align-items:center}
+.post-content{white-space:pre-wrap;line-height:1.5;margin:15px 0}
+.post-image{width:100%;max-height:430px;object-fit:contain;border-radius:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions button{flex:1}
+.avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;
+ background:#24466b;display:inline-flex;align-items:center;justify-content:center}
+.row{display:flex;align-items:center;gap:10px}
+.muted{color:var(--muted);font-size:13px}
 .hidden{display:none!important}
-a{color:inherit;text-decoration:none}
-header{
-  height:72px;position:sticky;top:0;z-index:20;
-  display:flex;align-items:center;justify-content:space-between;
-  padding:0 24px;background:#070B18eF;
-  backdrop-filter:blur(20px);
-  border-bottom:1px solid var(--border);
-}
-.logo{
-  font-size:27px;font-weight:1000;letter-spacing:4px;
-  color:#fff;text-shadow:0 0 8px var(--blue),0 0 24px var(--blue);
-}
-.logo span{color:var(--blue2)}
-.header-right{display:flex;align-items:center;gap:12px}
-select,.field{
-  background:var(--panel2);color:white;
-  border:1px solid var(--border);
-  padding:12px;border-radius:12px;outline:none;
-}
-select:focus,.field:focus{border-color:var(--blue);box-shadow:var(--glow)}
-.layout{
-  max-width:1500px;margin:auto;padding:22px;
-  display:grid;grid-template-columns:230px minmax(0,1fr) 260px;
-  gap:22px;align-items:start;
-}
-.sidebar,.rightbar{
-  position:sticky;top:94px;
-  background:#10182bbd;border:1px solid var(--border);
-  border-radius:20px;padding:15px;
-  backdrop-filter:blur(15px);
-}
-.side-title{
-  color:var(--muted);font-size:11px;
-  letter-spacing:2px;margin:12px 10px;
-}
-.nav-button{
-  width:100%;display:flex;align-items:center;gap:13px;
-  border:0;background:transparent;color:var(--muted);
-  padding:13px;border-radius:12px;text-align:left;
-  margin:3px 0;transition:.2s;
-}
-.nav-button .ico{font-size:20px;width:25px;text-align:center}
-.nav-button:hover,.nav-button.active{
-  background:linear-gradient(100deg,#1d4e9455,#172b4b);
-  color:white;box-shadow:inset 3px 0 var(--blue);
-}
-.nav-button.active{color:#8fc2ff}
-main{min-width:0}
-.panel{
-  background:linear-gradient(145deg,#121d33,#0d1527);
-  border:1px solid var(--border);
-  border-radius:20px;padding:20px;margin-bottom:18px;
-  box-shadow:0 12px 35px #00000020;
-}
-.panel h2{margin:0 0 12px}
-.subtitle,.muted{color:var(--muted)}
-.hero{
-  min-height:190px;padding:27px;
-  background:
-  radial-gradient(circle at 85% 20%,#398bff55,transparent 35%),
-  linear-gradient(120deg,#10264a,#11182c 70%);
-  border:1px solid #31568b;border-radius:22px;
-  box-shadow:var(--glow);margin-bottom:18px;
-}
-.hero h1{font-size:clamp(27px,4vw,43px);margin:0 0 10px}
-.hero p{color:#b4c8e6}
-.glow-text{color:#7bb7ff;text-shadow:0 0 16px #398bff}
-.primary{
-  border:0;border-radius:12px;padding:12px 19px;
-  background:linear-gradient(110deg,#2776ed,#55b2ff);
-  color:white;font-weight:800;box-shadow:0 0 20px #398bff35;
-}
-.primary:hover{filter:brightness(1.12)}
-.secondary{
-  border:1px solid var(--border);border-radius:11px;
-  padding:10px 15px;background:var(--panel2);color:white;
-}
-.field{width:100%;margin:7px 0}
-textarea{min-height:100px;resize:vertical}
-.auth{
-  width:min(440px,calc(100% - 28px));
-  margin:65px auto;padding:30px;
-  background:linear-gradient(145deg,#14213b,#0b1222);
-  border:1px solid #31558a;border-radius:24px;
-  box-shadow:0 0 50px #287cff20;
-}
-.auth .primary,.auth .secondary{width:100%;margin-top:10px}
-#message{color:#79b9ff;min-height:22px}
-.stories{
-  display:flex;gap:13px;overflow-x:auto;padding:5px 0 15px;
-}
-.story{
-  flex:0 0 78px;text-align:center;color:var(--muted);
-  font-size:12px;
-}
-.story-ring{
-  width:66px;height:66px;margin:auto auto 7px;
-  border-radius:50%;padding:3px;
-  background:linear-gradient(140deg,#398bff,#9a6cff,#42d9ff);
-}
-.story-ring div{
-  height:100%;border-radius:50%;background:#17233b;
-  display:grid;place-items:center;font-size:25px;
-  border:3px solid var(--bg);
-}
-.post{margin-bottom:18px}
-.post-head{
-  display:flex;justify-content:space-between;
-  align-items:center;gap:10px;margin-bottom:14px;
-}
-.avatar{
-  width:42px;height:42px;flex-shrink:0;
-  display:grid;place-items:center;border-radius:50%;
-  background:linear-gradient(135deg,#2366ca,#8c68ff);
-  font-weight:bold;
-}
-.author{display:flex;align-items:center;gap:10px}
-.post img{
-  width:100%;max-height:560px;object-fit:contain;
-  border-radius:15px;background:#050914;margin-top:8px;
-}
-.post-content{white-space:pre-wrap;line-height:1.7}
-.post-actions{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}
-.comment{
-  background:var(--panel2);padding:11px;
-  border-radius:12px;margin:8px 0;
-}
-.comment small{color:var(--muted)}
-.empty{text-align:center;padding:35px;color:var(--muted)}
-.feature-grid{
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:12px;
-}
-.feature{
-  min-height:120px;padding:18px;border:1px solid var(--border);
-  border-radius:16px;background:
-  radial-gradient(circle at 100% 0%,#398bff22,transparent 55%),
-  var(--panel);
-}
-.feature .big{font-size:27px;margin-bottom:10px}
-.feature p{font-size:13px;color:var(--muted)}
-.right-card{
-  padding:14px;border-bottom:1px solid var(--border);
-  color:var(--muted);font-size:13px;
-}
-.right-card strong{color:white;display:block;margin-bottom:5px}
-.profile-cover{
-  height:130px;border-radius:15px;
-  background:linear-gradient(120deg,#174b9c,#182345,#6b51ad);
-  margin-bottom:-35px;
-}
-.profile-avatar{
-  width:75px;height:75px;border-radius:50%;
-  border:4px solid var(--panel);background:#285fb4;
-  display:grid;place-items:center;font-size:28px;
-  margin-left:20px;position:relative;
-}
-#logoutBtn{margin-top:15px}
-footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
-.mobile-nav{display:none}
-@media(max-width:1050px){
-  .layout{grid-template-columns:190px minmax(0,1fr)}
-  .rightbar{display:none}
-}
-@media(max-width:700px){
-  header{height:62px;padding:0 14px}
-  .logo{font-size:22px}
-  .layout{display:block;padding:13px 12px 85px}
-  .sidebar{display:none}
-  .hero{padding:21px}
-  .panel{padding:15px}
-  .mobile-nav{
-    display:flex;position:fixed;bottom:0;left:0;right:0;
-    z-index:30;justify-content:space-around;
-    background:#080e1cf5;backdrop-filter:blur(18px);
-    border-top:1px solid var(--border);padding:8px 2px;
-  }
-  .mobile-nav button{
-    flex:1;border:0;background:none;color:var(--muted);
-    font-size:10px;padding:5px 1px;
-  }
-  .mobile-nav button span{display:block;font-size:21px;margin-bottom:3px}
-  .mobile-nav button.active{color:#70adff}
-  .feature-grid{grid-template-columns:1fr 1fr}
-}
-@media(min-width:701px){
-  .mobile-nav{display:none!important}
+#auth{max-width:420px;margin:8vh auto;padding:24px}
+#auth h1{text-align:center}
+#notice{padding:10px;color:#8ce7c1}
+.tag{display:inline-block;padding:5px 9px;border-radius:20px;
+ background:#19395f;color:#b9dcff;font-size:12px;margin:3px}
+footer{text-align:center;color:var(--muted);padding:25px}
+@media(max-width:900px){
+ .layout{grid-template-columns:1fr}
+ .rightbar{display:none}
+ nav{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+ nav button{text-align:center;padding:9px 3px;font-size:12px}
 }
 </style>
 </head>
 <body>
 
+<div id="auth" class="panel">
+ <h1 class="logo">VYORA</h1>
+ <p style="text-align:center">YOUR WORLD. YOUR PEOPLE.</p>
+ <div id="notice"></div>
+ <input id="email" type="email" placeholder="Email">
+ <input id="password" type="password" placeholder="Password">
+ <button class="primary" style="width:100%" onclick="login()">Sign in</button>
+ <br><br>
+ <button class="secondary" style="width:100%" onclick="register()">Create account</button>
+</div>
+
+<div id="app" class="hidden">
 <header>
-  <div class="logo">VY<span>O</span>RA</div>
-  <div class="header-right">
-    <select id="language" onchange="changeLanguage()">
-      <option value="en">English</option>
-      <option value="fr">Français</option>
-      <option value="ar">العربية</option>
-    </select>
-    <button class="secondary" onclick="showPage('profile')">♙</button>
-  </div>
+ <div>
+  <div class="logo">VYORA</div>
+  <div class="small">YOUR WORLD. YOUR PEOPLE.</div>
+ </div>
+ <div class="row">
+  <span id="topUser" class="small"></span>
+  <button class="secondary" onclick="logout()">Logout</button>
+ </div>
 </header>
 
-<section id="auth" class="auth">
-  <div class="logo">VY<span>O</span>RA</div>
-  <p class="subtitle" id="tagline">Your world. Your people.</p>
-  <h2 id="welcome">Welcome to your world</h2>
-  <input class="field" id="email" type="email" placeholder="Email">
-  <input class="field" id="password" type="password" placeholder="Password">
-  <button class="primary" onclick="signIn()" id="loginBtn">Sign in</button>
-  <button class="secondary" onclick="signUp()" id="registerBtn">Create account</button>
-  <p id="message"></p>
-</section>
-
-<section id="app" class="hidden">
 <div class="layout">
-
-<aside class="sidebar">
-  <div class="side-title">YOUR SPACE</div>
-  <button class="nav-button active" onclick="showPage('home',this)"><span class="ico">⌂</span>Home</button>
-  <button class="nav-button" onclick="showPage('videos',this)"><span class="ico">▶</span>Videos</button>
-  <button class="nav-button" onclick="showPage('live',this)"><span class="ico">◉</span>Live</button>
-  <button class="nav-button" onclick="showPage('explore',this)"><span class="ico">⌕</span>Explore</button>
-  <button class="nav-button" onclick="showPage('messages',this)"><span class="ico">✉</span>Messages</button>
-  <div class="side-title">COMMUNITY</div>
-  <button class="nav-button" onclick="showPage('stories',this)"><span class="ico">◌</span>Stories</button>
-  <button class="nav-button" onclick="showPage('groups',this)"><span class="ico">♧</span>Groups</button>
-  <button class="nav-button" onclick="showPage('gaming',this)"><span class="ico">♢</span>Gaming</button>
-  <button class="nav-button" onclick="showPage('market',this)"><span class="ico">▣</span>Marketplace</button>
-  <div class="side-title">ACCOUNT</div>
-  <button class="nav-button" onclick="showPage('profile',this)"><span class="ico">♙</span>My Profile</button>
+<aside>
+<nav id="navigation">
+ <button onclick="showPage('home')">⌂ Home</button>
+ <button onclick="showPage('videos')">▶ Videos</button>
+ <button onclick="showPage('live')">🔴 Live</button>
+ <button onclick="showPage('explore')">⌕ Explore</button>
+ <button onclick="showPage('messages')">✉ Messages</button>
+ <button onclick="showPage('stories')">◉ Stories</button>
+ <button onclick="showPage('groups')">◎ Groups</button>
+ <button onclick="showPage('gaming')">🎮 Gaming</button>
+ <button onclick="showPage('market')">🛍 Marketplace</button>
+ <button onclick="showPage('profile')">♙ Profile</button>
+ <button onclick="showPage('notifications')">🔔 Notifications</button>
+ <button onclick="showPage('settings')">⚙ Settings</button>
+</nav>
 </aside>
 
 <main>
-
-<section id="home">
-  <div class="hero">
-    <h1>Enter your <span class="glow-text">world.</span></h1>
-    <p>Discover people, stories and moments from everywhere.</p>
-    <button class="primary" onclick="document.getElementById('postText').focus()">Create a post ✦</button>
-  </div>
-
-  <div class="panel">
-    <h2>Stories</h2>
-    <div class="stories">
-      <div class="story"><div class="story-ring"><div>＋</div></div>Your story</div>
-      <div class="story"><div class="story-ring"><div>🌍</div></div>Discover</div>
-      <div class="story"><div class="story-ring"><div>✨</div></div>Moments</div>
-      <div class="story"><div class="story-ring"><div>🎬</div></div>Creators</div>
-      <div class="story"><div class="story-ring"><div>🎮</div></div>Gaming</div>
-    </div>
-  </div>
-
-  <div class="panel">
-    <h2 id="homeTitle">Your world</h2>
-    <p class="subtitle" id="shareText">Share something with the world</p>
-    <textarea id="postText" class="field" placeholder="What's happening?"></textarea>
-    <input id="postImage" class="field" type="file" accept="image/*">
-    <button class="primary" onclick="publishPost()" id="publishBtn">Publish ✦</button>
-  </div>
-  <div id="feed"></div>
+<section id="home" class="page show">
+ <div class="card">
+  <h3>Share something with the world</h3>
+  <textarea id="postText" placeholder="What's happening?"></textarea>
+  <input id="postImage" type="file" accept="image/*">
+  <button class="primary" onclick="publish()">Publish</button>
+ </div>
+ <div id="feed"></div>
 </section>
 
-<section id="videos" class="hidden">
-  <div class="hero"><h1>VYORA <span class="glow-text">VIDEOS</span></h1><p>Short videos. Endless discoveries.</p></div>
-  <div class="panel"><h2>Discover videos</h2><p class="subtitle">Video publishing and playback will be connected in the next development stage.</p></div>
+<section id="videos" class="page">
+ <div class="card">
+  <h2>▶ VYORA Videos</h2>
+  <p>Upload and watch short videos.</p>
+  <input id="videoFile" type="file" accept="video/mp4,video/webm,video/quicktime">
+  <button class="primary" onclick="uploadVideo()">Upload video</button>
+  <div id="videoResult"></div>
+ </div>
+ <div class="card">
+  <p class="muted">Video files are stored in the short-videos bucket. A video feed linked to the videos table still requires its complete column structure.</p>
+ </div>
 </section>
 
-<section id="live" class="hidden">
-  <div class="hero"><h1>GO <span class="glow-text">LIVE</span></h1><p>Connect with the world in real time.</p></div>
-  <div class="panel"><h2>Live streaming</h2><p class="subtitle">Live rooms and broadcasting will be connected through LiveKit in a later stage.</p></div>
+<section id="live" class="page">
+ <div class="card">
+  <h2>🔴 VYORA LIVE</h2>
+  <p>Live streaming and live rooms.</p>
+  <p class="muted">LiveKit project connected: the secure token service and room controls must be configured before broadcasting can start.</p>
+  <span class="tag">LiveKit</span><span class="tag">Live rooms</span>
+ </div>
 </section>
 
-<section id="explore" class="hidden">
-  <div class="hero"><h1>Explore <span class="glow-text">VYORA</span></h1><p>Find your next inspiration.</p></div>
-  <div class="feature-grid">
-    <div class="feature"><div class="big">🌍</div><strong>Global community</strong><p>Discover people worldwide.</p></div>
-    <div class="feature"><div class="big">🎬</div><strong>Trending videos</strong><p>Explore new creators.</p></div>
-    <div class="feature"><div class="big">✨</div><strong>Popular moments</strong><p>See what's happening.</p></div>
-    <div class="feature"><div class="big">🎮</div><strong>Gaming world</strong><p>Find your community.</p></div>
-  </div>
+<section id="explore" class="page">
+ <div class="card">
+  <h2>Explore people</h2>
+  <input id="searchPeople" placeholder="Search username or name">
+  <button class="primary" onclick="searchUsers()">Search</button>
+  <div id="peopleResults"></div>
+ </div>
 </section>
 
-<section id="messages" class="hidden">
-  <div class="hero"><h1>Your <span class="glow-text">Messages</span></h1><p>Private conversations, one world.</p></div>
-  <div class="panel"><h2>Inbox</h2><p class="subtitle">Private messaging and calls will be connected in a future development stage.</p></div>
+<section id="messages" class="page">
+ <div class="card">
+  <h2>✉ Messages</h2>
+  <p class="muted">Your private conversations.</p>
+  <button class="primary" onclick="loadConversations()">Refresh conversations</button>
+  <div id="conversationList"></div>
+  <div id="messageArea"></div>
+ </div>
 </section>
 
-<section id="stories" class="hidden">
-  <div class="hero"><h1>VYORA <span class="glow-text">STORIES</span></h1><p>Share moments that disappear.</p></div>
-  <div class="panel"><p class="subtitle">Story publishing and viewing will be connected in a future stage.</p></div>
+<section id="stories" class="page">
+ <div class="card">
+  <h2>◉ Stories</h2>
+  <input id="storyUrl" placeholder="Paste public image or video URL">
+  <select id="storyType"><option value="image">Image</option><option value="video">Video</option></select>
+  <input id="storyCaption" placeholder="Story caption">
+  <button class="primary" onclick="publishStory()">Publish story</button>
+ </div>
+ <div id="storyList"></div>
 </section>
 
-<section id="groups" class="hidden">
-  <div class="hero"><h1>Find your <span class="glow-text">people.</span></h1><p>Communities, interests and groups.</p></div>
-  <div class="panel"><h2>Groups</h2><p class="subtitle">Group creation and membership will be connected later.</p></div>
+<section id="groups" class="page">
+ <div class="card">
+  <h2>◎ Groups</h2>
+  <input id="groupName" placeholder="Group name">
+  <textarea id="groupDescription" placeholder="Description"></textarea>
+  <label><input id="groupPrivate" type="checkbox" style="width:auto"> Private group</label>
+  <button class="primary" onclick="createGroup()">Create group</button>
+ </div>
+ <div id="groupList"></div>
 </section>
 
-<section id="gaming" class="hidden">
-  <div class="hero"><h1>VYORA <span class="glow-text">GAMING</span></h1><p>Play, connect and compete.</p></div>
-  <div class="panel"><h2>Gaming zone</h2><p class="subtitle">Gaming features and communities will be added in a future stage.</p></div>
+<section id="gaming" class="page">
+ <div class="card">
+  <h2>🎮 VYORA Gaming</h2>
+  <p>Gaming community</p>
+  <p class="muted">This section is ready for game integrations, player profiles, tournaments and leaderboards. Game services have not yet been connected.</p>
+ </div>
 </section>
 
-<section id="market" class="hidden">
-  <div class="hero"><h1>VYORA <span class="glow-text">MARKET</span></h1><p>Discover products and opportunities.</p></div>
-  <div class="panel"><h2>Marketplace</h2><p class="subtitle">Listings, sellers and purchases will be connected in a future stage.</p></div>
+<section id="market" class="page">
+ <div class="card">
+  <h2>🛍 Marketplace</h2>
+  <input id="productTitle" placeholder="Product name">
+  <textarea id="productDescription" placeholder="Description"></textarea>
+  <input id="productPrice" type="number" min="0" step="0.01" placeholder="Price">
+  <select id="productCurrency"><option>EUR</option><option>TND</option><option>USD</option></select>
+  <input id="productCategory" placeholder="Category">
+  <input id="productImage" placeholder="Public image URL (optional)">
+  <button class="primary" onclick="createListing()">Publish listing</button>
+ </div>
+ <div id="marketList"></div>
 </section>
 
-<section id="profile" class="hidden">
-  <div class="panel">
-    <div class="profile-cover"></div>
-    <div class="profile-avatar">V</div>
-    <h2>My Profile</h2>
-    <p id="profileEmail" class="subtitle"></p>
-    <button class="secondary" onclick="signOut()" id="logoutBtn">Sign out</button>
-  </div>
+<section id="profile" class="page">
+ <div class="card">
+  <h2>♙ My Profile</h2>
+  <input id="profileUsername" placeholder="Username">
+  <input id="profileName" placeholder="Display name">
+  <input id="profileAvatar" placeholder="Avatar image URL">
+  <input id="profileCover" placeholder="Cover image URL">
+  <textarea id="profileBio" placeholder="About me"></textarea>
+  <input id="profileWebsite" placeholder="Website">
+  <button class="primary" onclick="saveProfile()">Save profile</button>
+  <div id="profileStats"></div>
+ </div>
 </section>
 
+<section id="notifications" class="page">
+ <div class="card">
+  <h2>🔔 Notifications</h2>
+  <button class="primary" onclick="loadNotifications()">Refresh</button>
+  <div id="notificationList"></div>
+ </div>
+</section>
+
+<section id="settings" class="page">
+ <div class="card">
+  <h2>⚙ Settings</h2>
+  <label>Language</label>
+  <select id="language" onchange="changeLanguage()">
+   <option value="en">English</option>
+   <option value="fr">Français</option>
+   <option value="ar">العربية</option>
+  </select>
+  <label>Theme</label>
+  <select id="theme" onchange="changeTheme()">
+   <option value="blue">VYORA Blue</option>
+   <option value="pink">VYORA Pink</option>
+   <option value="cyan">VYORA Cyan</option>
+   <option value="sunset">VYORA Sunset</option>
+  </select>
+  <p class="muted">Your theme preference is saved on this device.</p>
+ </div>
+</section>
 </main>
 
 <aside class="rightbar">
-  <div class="side-title">VYORA DISCOVER</div>
-  <div class="right-card"><strong>🌐 A connected world</strong>Meet people and discover ideas.</div>
-  <div class="right-card"><strong>🎥 Creator space</strong>Share your creativity.</div>
-  <div class="right-card"><strong>⚡ What's next</strong>More VYORA features are coming.</div>
-  <div class="right-card"><strong>✦ Your world</strong>Your people. Your moments.</div>
+ <div class="panel">
+  <h3>VYORA GLOBAL</h3>
+  <p class="muted">Your world. Your people.</p>
+  <span class="tag">Social</span>
+  <span class="tag">Videos</span>
+  <span class="tag">Community</span>
+ </div>
+ <div class="panel">
+  <h3>Your account</h3>
+  <div id="sideEmail" class="muted"></div>
+ </div>
 </aside>
 </div>
-
-<nav class="mobile-nav">
-  <button class="active" onclick="showPage('home',this)"><span>⌂</span>Home</button>
-  <button onclick="showPage('videos',this)"><span>▶</span>Videos</button>
-  <button onclick="showPage('explore',this)"><span>⌕</span>Explore</button>
-  <button onclick="showPage('messages',this)"><span>✉</span>Messages</button>
-  <button onclick="showPage('profile',this)"><span>♙</span>Profile</button>
-</nav>
-</section>
-
-<footer>VYORA © 2026 — YOUR WORLD. YOUR PEOPLE.</footer>
+<footer>VYORA GLOBAL © 2026</footer>
+</div>
 
 <script>
 const SUPABASE_URL="https://jrphyjulvglhcomokwlz.supabase.co";
 const SUPABASE_KEY="sb_publishable_YKxcN3ToIE83BK75YYUypw_OxaOi79q";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let currentUser=null;
-let opening=false;
+let currentConversation=null;
 
-const translations={
-en:{
-tagline:"Your world. Your people.",welcome:"Welcome to your world",
-login:"Sign in",register:"Create account",home:"Your world",
-share:"Share something with the world",publish:"Publish ✦",
-loading:"Loading posts...",empty:"No posts yet. Be the first!",
-error:"Something went wrong.",success:"Published successfully!",
-comment:"Write a comment...",send:"Comment",like:"Like",
-unlike:"Unlike",comments:"Comments",logout:"Sign out",
-required:"Enter your email and password."
-},
-fr:{
-tagline:"Votre monde. Vos personnes.",welcome:"Bienvenue dans votre monde",
-login:"Connexion",register:"Créer un compte",home:"Votre monde",
-share:"Partagez quelque chose avec le monde",publish:"Publier ✦",
-loading:"Chargement des publications...",empty:"Aucune publication.",
-error:"Une erreur est survenue.",success:"Publication réussie !",
-comment:"Écrire un commentaire...",send:"Commenter",like:"J'aime",
-unlike:"Je n'aime plus",comments:"Commentaires",logout:"Déconnexion",
-required:"Entrez votre email et votre mot de passe."
-},
-ar:{
-tagline:"عالمك. وأصدقاؤك.",welcome:"مرحباً بك في عالمك",
-login:"تسجيل الدخول",register:"إنشاء حساب",home:"عالمك",
-share:"شارك شيئاً مع العالم",publish:"نشر ✦",
-loading:"جارٍ تحميل المنشورات...",empty:"لا توجد منشورات بعد.",
-error:"حدث خطأ.",success:"تم النشر بنجاح!",
-comment:"اكتب تعليقاً...",send:"تعليق",like:"إعجاب",
-unlike:"إلغاء الإعجاب",comments:"التعليقات",
-logout:"تسجيل الخروج",required:"أدخل البريد الإلكتروني وكلمة المرور."
+const $=id=>document.getElementById(id);
+const msg=(s)=>$("notice").textContent=s;
+const esc=(s)=>String(s??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+
+async function login(){
+ const {data,error}=await db.auth.signInWithPassword({
+  email:$("email").value.trim(),password:$("password").value
+ });
+ if(error)return msg(error.message);
+ currentUser=data.user;await startApp();
 }
-};
-
-function tr(key){
- const lang=document.getElementById("language").value;
- return translations[lang]?.[key]||translations.en[key]||key;
+async function register(){
+ const {data,error}=await db.auth.signUp({
+  email:$("email").value.trim(),password:$("password").value
+ });
+ if(error)return msg(error.message);
+ if(!data.session)return msg("Account created. Check your email to confirm your account.");
+ currentUser=data.user;await startApp();
+}
+async function logout(){
+ await db.auth.signOut();currentUser=null;
+ $("app").classList.add("hidden");$("auth").classList.remove("hidden");
+}
+async function startApp(){
+ if(!currentUser)return;
+ $("auth").classList.add("hidden");$("app").classList.remove("hidden");
+ $("topUser").textContent=currentUser.email;
+ $("sideEmail").textContent=currentUser.email;
+ await loadProfile();await loadPosts();
+}
+async function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("show"));
+ $(id).classList.add("show");
+ document.querySelectorAll("#navigation button").forEach(b=>b.classList.remove("active"));
+ const names=["home","videos","live","explore","messages","stories","groups","gaming","market","profile","notifications","settings"];
+ const index=names.indexOf(id);
+ if(index>=0)document.querySelectorAll("#navigation button")[index].classList.add("active");
+ if(id==="stories")loadStories();
+ if(id==="groups")loadGroups();
+ if(id==="market")loadListings();
+ if(id==="notifications")loadNotifications();
+ if(id==="messages")loadConversations();
+ if(id==="profile")loadProfile();
+ if(id==="home")loadPosts();
 }
 
+async function publish(){
+ const content=$("postText").value.trim();
+ const file=$("postImage").files[0];
+ if(!content&&!file)return alert("Write something or choose an image.");
+ let image_url=null;
+ if(file){
+  if(file.size>5*1024*1024)return alert("Image maximum size is 5 MB.");
+  const path=currentUser.id+"/"+Date.now()+"_"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const {error}=await db.storage.from("posts").upload(path,file);
+  if(error)return alert("Image upload: "+error.message);
+  image_url=db.storage.from("posts").getPublicUrl(path).data.publicUrl;
+ }
+ const {error}=await db.from("posts").insert({
+  user_id:currentUser.id,author_email:currentUser.email,content,image_url
+ });
+ if(error)return alert(error.message);
+ $("postText").value="";$("postImage").value="";
+ await loadPosts();
+}
+async function loadPosts(){
+ const {data,error}=await db.from("posts").select("*").order("created_at",{ascending:false}).limit(50);
+ if(error){$("feed").innerHTML=esc(error.message);return;}
+ $("feed").innerHTML="";
+ for(const p of data||[]){
+  const [likes,comments]=await Promise.all([
+   db.from("likes").select("user_id").eq("post_id",p.id),
+   db.from("comments").select("*").eq("post_id",p.id).order("created_at")
+  ]);
+  const liked=(likes.data||[]).some(x=>x.user_id===currentUser.id);
+  const el=document.createElement("article");el.className="card";
+  el.innerHTML=`
+   <div class="post-head"><b>${esc(p.author_email||"VYORA user")}</b>
+   <span class="muted">${new Date(p.created_at).toLocaleString()}</span></div>
+   <div class="post-content">${esc(p.content)}</div>
+   ${p.image_url?`<img class="post-image" src="${esc(p.image_url)}">`:""}
+   <div class="actions">
+    <button class="secondary" data-like="${p.id}">${liked?"♥ Liked":"♡ Like"} (${(likes.data||[]).length})</button>
+    <button class="secondary" data-save="${p.id}">☆ Save</button>
+   </div>
+   <div>${(comments.data||[]).map(c=>`<p class="muted"><b>${esc(c.user_id===currentUser.id?"You":"Member")}:</b> ${esc(c.content)}</p>`).join("")}</div>
+   <input data-comment="${p.id}" placeholder="Write a comment">
+   <button class="primary" data-send="${p.id}">Comment</button>`;
+  $("feed").appendChild(el);
+ }
+}
+$("feed").addEventListener("click",async e=>{
+ const like=e.target.dataset.like;
+ const send=e.target.dataset.send;
+ const save=e.target.dataset.save;
+ if(like){
+  const {data}=await db.from("likes").select("post_id").eq("post_id",like).eq("user_id",currentUser.id).maybeSingle();
+  const result=data
+   ?await db.from("likes").delete().eq("post_id",like).eq("user_id",currentUser.id)
+   :await db.from("likes").insert({post_id:like,user_id:currentUser.id});
+  if(result.error)alert(result.error.message);else loadPosts();
+ }
+ if(send){
+  const input=$("feed").querySelector(`[data-comment="${send}"]`);
+  if(!input.value.trim())return;
+  const {error}=await db.from("comments").insert({
+   post_id:send,user_id:currentUser.id,content:input.value.trim()
+  });
+  if(error)alert(error.message);else loadPosts();
+ }
+ if(save){
+  const {error}=await db.from("saved_posts").upsert({user_id:currentUser.id,post_id:save});
+  if(error)alert(error.message);else alert("Post saved.");
+ }
+});
+
+async function loadProfile(){
+ const {data}=await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();
+ if(data){
+  $("profileUsername").value=data.username||"";
+  $("profileName").value=data.display_name||"";
+  $("profileAvatar").value=data.avatar_url||"";
+  $("profileCover").value=data.cover_url||"";
+  $("profileBio").value=data.bio||"";
+  $("profileWebsite").value=data.website||"";
+ }
+ const {count}=await db.from("follows").select("*",{count:"exact",head:true}).eq("following_id",currentUser.id);
+ $("profileStats").textContent="Followers: "+(count||0);
+}
+async function saveProfile(){
+ const username=$("profileUsername").value.trim().toLowerCase().replace(/[^a-z0-9_.]/g,"");
+ if(!username)return alert("Choose a username.");
+ const profile={
+  id:currentUser.id,username,
+  display_name:$("profileName").value.trim(),
+  avatar_url:$("profileAvatar").value.trim()||null,
+  cover_url:$("profileCover").value.trim()||null,
+  bio:$("profileBio").value.trim(),
+  website:$("profileWebsite").value.trim()
+ };
+ const {error}=await db.from("profiles").upsert(profile);
+ if(error)return alert(error.message);
+ alert("Profile saved.");loadProfile();
+}
+async function searchUsers(){
+ const q=$("searchPeople").value.trim();
+ if(!q)return;
+ const {data,error}=await db.from("profiles").select("*")
+  .or(`username.ilike.%${q}%,display_name.ilike.%${q}%`).limit(30);
+ if(error)return alert(error.message);
+ $("peopleResults").innerHTML="";
+ for(const u of data||[]){
+  if(u.id===currentUser.id)continue;
+  const el=document.createElement("div");el.className="card";
+  el.innerHTML=`<b>${esc(u.display_name||u.username||"VYORA member")}</b>
+   <p class="muted">@${esc(u.username||"")}</p>
+   <button class="primary" data-follow="${u.id}">Follow</button>`;
+  $("peopleResults").appendChild(el);
+ }
+}
+$("peopleResults").addEventListener("click",async e=>{
+ const id=e.target.dataset.follow;if(!id)return;
+ const {error}=await db.from("follows").insert({follower_id:currentUser.id,following_id:id});
+ if(error&&error.code!=="23505")alert(error.message);
+ else e.target.textContent="Following";
+});
+
+async function publishStory(){
+ const url=$("storyUrl").value.trim();
+ if(!url)return alert("Enter a public media URL.");
+ const {error}=await db.from("stories").insert({
+  user_id:currentUser.id,media_url:url,media_type:$("storyType").value,
+  caption:$("storyCaption").value.trim()
+ });
+ if(error)return alert(error.message);
+ $("storyUrl").value="";$("storyCaption").value="";
+ loadStories();
+}
+async function loadStories(){
+ const {data,error}=await db.from("stories").select("*")
+  .gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false});
+ if(error)return $("storyList").textContent=error.message;
+ $("storyList").innerHTML=(data||[]).map(s=>`
+  <div class="card"><b>${esc(s.caption||"Story")}</b>
+  ${s.media_type==="video"
+   ?`<video controls width="100%" src="${esc(s.media_url)}"></video>`
+   :`<img class="post-image" src="${esc(s.media_url)}">`}
+  <p class="muted">Expires: ${new Date(s.expires_at).toLocaleString()}</p>
+  ${s.user_id===currentUser.id?`<button class="danger" onclick="deleteStory('${s.id}')">Delete</button>`:""}
+  </div>`).join("");
+}
+async function deleteStory(id){
+ const {error}=await db.from("stories").delete().eq("id",id);
+ if(error)alert(error.message);else loadStories();
+}
+
+async function createGroup(){
+ const name=$("groupName").value.trim();if(!name)return alert("Enter group name.");
+ const {data,error}=await db.from("vyora_groups").insert({
+  owner_id:currentUser.id,name,description:$("groupDescription").value.trim(),
+  is_private:$("groupPrivate").checked
+ }).select().single();
+ if(error)return alert(error.message);
+ const join=await db.from("group_members").insert({
+  group_id:data.id,user_id:currentUser.id,role:"member"
+ });
+ if(join.error)alert("Group created; membership: "+join.error.message);
+ $("groupName").value="";$("groupDescription").value="";
+ loadGroups();
+}
+async function loadGroups(){
+ const {data,error}=await db.from("vyora_groups").select("*").order("created_at",{ascending:false});
+ if(error)return $("groupList").textContent=error.message;
+ $("groupList").innerHTML=(data||[]).map(g=>`
+  <div class="card"><b>${esc(g.name)}</b><p>${esc(g.description||"")}</p>
+  <span class="tag">${g.is_private?"Private":"Public"}</span>
+  <button class="primary" onclick="joinGroup('${g.id}')">Join</button></div>`).join("");
+}
+async function joinGroup(id){
+ const {error}=await db.from("group_members").insert({group_id:id,user_id:currentUser.id,role:"member"});
+ if(error&&error.code!=="23505")alert(error.message);else alert("You joined the group.");
+}
+
+async function createListing(){
+ const title=$("productTitle").value.trim();
+ if(!title)return alert("Enter product name.");
+ const price=$("productPrice").value;
+ const {error}=await db.from("marketplace_listings").insert({
+  seller_id:currentUser.id,title,
+  description:$("productDescription").value.trim(),
+  price:price?Number(price):null,currency:$("productCurrency").value,
+  category:$("productCategory").value.trim(),
+  image_url:$("productImage").value.trim()||null
+ });
+ if(error)return alert(error.message);
+ ["productTitle","productDescription","productPrice","productCategory","productImage"].forEach(id=>$(id).value="");
+ loadListings();
+}
+async function loadListings(){
+ const {data,error}=await db.from("marketplace_listings").select("*")
+  .eq("status","active").order("created_at",{ascending:false});
+ if(error)return $("marketList").textContent=error.message;
+ $("marketList").innerHTML=(data||[]).map(p=>`
+  <div class="card">${p.image_url?`<img class="post-image" src="${esc(p.image_url)}">`:""}
+  <h3>${esc(p.title)}</h3><p>${esc(p.description||"")}</p>
+  <b>${p.price===null?"Price on request":esc(p.price)+" "+esc(p.currency)}</b>
+  <p class="muted">${esc(p.category||"")}</p>
+  ${p.seller_id===currentUser.id?`<button class="danger" onclick="markSold('${p.id}')">Mark sold</button>`:""}
+  </div>`).join("");
+}
+async function markSold(id){
+ const {error}=await db.from("marketplace_listings").update({status:"sold"}).eq("id",id);
+ if(error)alert(error.message);else loadListings();
+}
+
+async function loadNotifications(){
+ const {data,error}=await db.from("notifications").select("*")
+  .order("created_at",{ascending:false}).limit(50);
+ if(error)return $("notificationList").textContent=error.message;
+ $("notificationList").innerHTML=(data||[]).map(n=>`
+  <div class="card"><b>${esc(n.type)}</b><p>${esc(n.message||"")}</p>
+  <span class="muted">${new Date(n.created_at).toLocaleString()}</span>
+  ${!n.is_read?`<button class="secondary" onclick="readNotification('${n.id}')">Mark read</button>`:""}
+  </div>`).join("");
+}
+async function readNotification(id){
+ const {error}=await db.from("notifications").update({is_read:true}).eq("id",id);
+ if(error)alert(error.message);else loadNotifications();
+}
+
+async function loadConversations(){
+ const {data,error}=await db.from("conversation_members").select("conversation_id")
+  .eq("user_id",currentUser.id);
+ if(error)return $("conversationList").textContent=error.message;
+ $("conversationList").innerHTML=(data||[]).map(c=>`
+  <div class="card"><button class="secondary" onclick="openConversation('${c.conversation_id}')">Open conversation</button></div>`).join("")
+  ||"No conversations yet.";
+}
+async function openConversation(id){
+ currentConversation=id;
+ const {data,error}=await db.from("messages").select("*")
+  .eq("conversation_id",id).order("created_at");
+ if(error)return alert(error.message);
+ $("messageArea").innerHTML=(data||[]).map(m=>
+  `<div class="card"><b>${m.sender_id===currentUser.id?"You":"Member"}</b><p>${esc(m.content||"")}</p></div>`
+ ).join("")+`
+ <textarea id="messageText" placeholder="Write a message"></textarea>
+ <button class="primary" onclick="sendMessage()">Send</button>`;
+}
+async function sendMessage(){
+ const content=$("messageText").value.trim();if(!content||!currentConversation)return;
+ const {error}=await db.from("messages").insert({
+  conversation_id:currentConversation,sender_id:currentUser.id,content
+ });
+ if(error)return alert(error.message);
+ openConversation(currentConversation);
+}
+
+async function uploadVideo(){
+ const file=$("videoFile").files[0];if(!file)return alert("Choose a video.");
+ if(file.size>100*1024*1024)return alert("Maximum video size is 100 MB.");
+ const path=currentUser.id+"/"+Date.now()+"_"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+ const {error}=await db.storage.from("short-videos").upload(path,file);
+ if(error)return alert(error.message);
+ const url=db.storage.from("short-videos").getPublicUrl(path).data.publicUrl;
+ $("videoResult").innerHTML=`<p>Video uploaded successfully.</p>
+ <video controls width="100%" src="${esc(url)}"></video>
+ <input value="${esc(url)}" readonly>`;
+}
+
+function changeTheme(){
+ const t=$("theme").value;
+ const themes={
+  blue:["#071426","#10233d","#1877f2","#25d6e8"],
+  pink:["#170d24","#29143b","#833ab4","#fe2c55"],
+  cyan:["#061a22","#102d39","#087eaa","#25d6e8"],
+  sunset:["#211323","#392039","#e1306c","#f77737"]
+ };
+ const v=themes[t]||themes.blue;
+ document.documentElement.style.setProperty("--bg",v[0]);
+ document.documentElement.style.setProperty("--panel",v[1]);
+ document.documentElement.style.setProperty("--blue",v[2]);
+ document.documentElement.style.setProperty("--cyan",v[3]);
+ localStorage.setItem("vyora-theme",t);
+}
 function changeLanguage(){
- const lang=document.getElementById("language").value;
- document.documentElement.lang=lang;
- document.documentElement.dir=lang==="ar"?"rtl":"ltr";
- document.getElementById("tagline").textContent=tr("tagline");
- document.getElementById("welcome").textContent=tr("welcome");
- document.getElementById("loginBtn").textContent=tr("login");
- document.getElementById("registerBtn").textContent=tr("register");
- document.getElementById("homeTitle").textContent=tr("home");
- document.getElementById("shareText").textContent=tr("share");
- document.getElementById("publishBtn").textContent=tr("publish");
- document.getElementById("logoutBtn").textContent=tr("logout");
- if(currentUser)renderPosts();
+ const l=$("language").value;
+ document.documentElement.lang=l;
+ document.documentElement.dir=l==="ar"?"rtl":"ltr";
+ localStorage.setItem("vyora-language",l);
 }
-
-function showPage(name,button){
- const pages=["home","videos","live","explore","messages","stories","groups","gaming","market","profile"];
- pages.forEach(id=>{
-  document.getElementById(id).classList.toggle("hidden",id!==name);
+async function init(){
+ const theme=localStorage.getItem("vyora-theme")||"blue";
+ $("theme").value=theme;changeTheme();
+ $("language").value=localStorage.getItem("vyora-language")||"en";
+ changeLanguage();
+ const {data}=await db.auth.getSession();
+ if(data.session){currentUser=data.session.user;await startApp();}
+ db.auth.onAuthStateChange((_event,session)=>{
+  if(session&&!currentUser){currentUser=session.user;startApp();}
  });
- document.querySelectorAll(".nav-button,.mobile-nav button")
- .forEach(b=>b.classList.remove("active"));
- if(button)button.classList.add("active");
- else{
-  document.querySelectorAll(`[onclick*="showPage('${name}'"]`)
-  .forEach(b=>b.classList.add("active"));
- }
- if(name==="home")renderPosts();
- if(name==="profile"&&currentUser){
-  document.getElementById("profileEmail").textContent=currentUser.email;
- }
 }
-
-async function signUp(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
- const msg=document.getElementById("message");
- if(!email||!password){msg.textContent=tr("required");return;}
- if(password.length<6){msg.textContent="Password must be at least 6 characters.";return;}
- msg.textContent="...";
- const {error}=await db.auth.signUp({email,password});
- msg.textContent=error?error.message:"Account created! Check your email to confirm.";
-}
-
-async function signIn(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
- const msg=document.getElementById("message");
- if(!email||!password){msg.textContent=tr("required");return;}
- msg.textContent="...";
- const {data,error}=await db.auth.signInWithPassword({email,password});
- if(error){msg.textContent=error.message;return;}
- currentUser=data.user;
- openApp();
-}
-
-async function signOut(){
- await db.auth.signOut();
- currentUser=null;
- document.getElementById("app").classList.add("hidden");
- document.getElementById("auth").classList.remove("hidden");
-}
-
-function openApp(){
- if(!currentUser||opening)return;
- opening=true;
- document.getElementById("auth").classList.add("hidden");
- document.getElementById("app").classList.remove("hidden");
- document.getElementById("profileEmail").textContent=currentUser.email;
- renderPosts().finally(()=>opening=false);
-}
-
-async function publishPost(){
- if(!currentUser)return;
- const text=document.getElementById("postText").value.trim();
- const file=document.getElementById("postImage").files[0];
- const btn=document.getElementById("publishBtn");
- if(!text&&!file){alert("Write something or choose an image.");return;}
- if(file&&file.size>5*1024*1024){alert("Maximum image size is 5 MB.");return;}
- btn.disabled=true;
- btn.textContent="...";
- try{
-  let image_url=null;
-  if(file){
-   const ext=(file.name.split(".").pop()||"jpg").toLowerCase();
-   const path=currentUser.id+"/"+Date.now()+"."+ext;
-   const {error:uploadError}=await db.storage.from("posts")
-    .upload(path,file,{upsert:false});
-   if(uploadError)throw uploadError;
-   const {data}=db.storage.from("posts").getPublicUrl(path);
-   image_url=data.publicUrl;
-  }
-  const {error}=await db.from("posts").insert({
-   user_id:currentUser.id,
-   author_email:currentUser.email,
-   content:text||" ",
-   image_url
-  });
-  if(error)throw error;
-  document.getElementById("postText").value="";
-  document.getElementById("postImage").value="";
-  alert(tr("success"));
-  await renderPosts();
- }catch(error){
-  alert(error.message||tr("error"));
- }finally{
-  btn.disabled=false;
-  btn.textContent=tr("publish");
- }
-}
-
-function make(tag,cls,text){
- const el=document.createElement(tag);
- if(cls)el.className=cls;
- if(text!==undefined)el.textContent=text;
- return el;
-}
-
-async function renderPosts(){
- const feed=document.getElementById("feed");
- if(!feed||!currentUser)return;
- feed.textContent=tr("loading");
- const {data:posts,error}=await db.from("posts")
-  .select("*").order("created_at",{ascending:false}).limit(50);
- if(error){feed.textContent=error.message;return;}
- feed.innerHTML="";
- if(!posts||posts.length===0){
-  feed.append(make("div","panel empty",tr("empty")));
-  return;
- }
- const postIds=posts.map(p=>p.id);
- const [{data:likes,error:likeError},{data:comments,error:commentError}]=
- await Promise.all([
-  db.from("likes").select("*").in("post_id",postIds),
-  db.from("comments").select("*").in("post_id",postIds)
-   .order("created_at",{ascending:true})
- ]);
- if(likeError||commentError){
-  feed.textContent=(likeError||commentError).message;
-  return;
- }
- for(const post of posts){
-  const card=make("article","panel post");
-  const head=make("div","post-head");
-  const authorBox=make("div","author");
-  authorBox.append(make("div","avatar","V"));
-  const authorInfo=make("div","");
-  authorInfo.append(make("strong","",post.author_email||"VYORA member"));
-  authorInfo.append(make("div","muted",new Date(post.created_at).toLocaleString()));
-  authorBox.append(authorInfo);
-  head.append(authorBox);
-  card.append(head);
-  if(post.content&&post.content.trim()){
-   card.append(make("p","post-content",post.content));
-  }
-  if(post.image_url){
-   const img=make("img");
-   img.src=post.image_url;
-   img.alt="Post image";
-   img.loading="lazy";
-   card.append(img);
-  }
-  const postLikes=(likes||[]).filter(x=>x.post_id===post.id);
-  const liked=postLikes.some(x=>x.user_id===currentUser.id);
-  const actions=make("div","post-actions");
-  const likeBtn=make("button","secondary",
-   (liked?"❤️ "+tr("unlike"):"🤍 "+tr("like"))+
-   " ("+postLikes.length+")");
-  likeBtn.onclick=()=>toggleLike(post.id,liked);
-  actions.append(likeBtn);
-  const postComments=(comments||[]).filter(x=>x.post_id===post.id);
-  actions.append(make("span","muted",
-   "💬 "+tr("comments")+" ("+postComments.length+")"));
-  card.append(actions);
-  for(const c of postComments){
-   const comment=make("div","comment");
-   comment.append(make("strong","",c.user_id===currentUser.id?"You":"Member"));
-   comment.append(make("p","",c.content));
-   card.append(comment);
-  }
-  const form=make("div","");
-  const input=make("input","field");
-  input.placeholder=tr("comment");
-  const send=make("button","primary",tr("send"));
-  send.onclick=()=>addComment(post.id,input.value);
-  form.append(input,send);
-  card.append(form);
-  feed.append(card);
- }
-}
-
-async function toggleLike(postId,liked){
- if(!currentUser)return;
- if(liked){
-  const {error}=await db.from("likes").delete()
-   .eq("post_id",postId).eq("user_id",currentUser.id);
-  if(error){alert(error.message);return;}
- }else{
-  const {error}=await db.from("likes").insert({
-   post_id:postId,user_id:currentUser.id
-  });
-  if(error){alert(error.message);return;}
- }
- renderPosts();
-}
-
-async function addComment(postId,value){
- const content=value.trim();
- if(!content)return;
- const {error}=await db.from("comments").insert({
-  post_id:postId,user_id:currentUser.id,content
- });
- if(error){alert(error.message);return;}
- renderPosts();
-}
-
-db.auth.getSession().then(({data})=>{
- if(data.session){
-  currentUser=data.session.user;
-  openApp();
- }
-});
-
-db.auth.onAuthStateChange((event,session)=>{
- if(event==="SIGNED_IN"&&session){
-  currentUser=session.user;
-  openApp();
- }
- if(event==="SIGNED_OUT"){
-  currentUser=null;
-  document.getElementById("app").classList.add("hidden");
-  document.getElementById("auth").classList.remove("hidden");
- }
-});
-
-changeLanguage();
+init();
 </script>
 </body>
 </html>
