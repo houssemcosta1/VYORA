@@ -1,1107 +1,360 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080d1b">
 <title>VYORA GLOBAL — Your World. Your People.</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 :root{
- --bg:#080d1b;
- --panel:#111a2d;
- --panel2:#19243c;
- --text:#f7f8ff;
- --muted:#9baac5;
- --blue:#3985ff;
- --cyan:#20d9d2;
- --pink:#ff438b;
- --purple:#9562ff;
- --gold:#e8bc66;
- --border:#283653;
- --gradient:linear-gradient(110deg,var(--blue),var(--purple),var(--pink));
+--bg:#080d1b;--panel:#111a2d;--panel2:#17233a;
+--text:#f4f6ff;--muted:#9ba9c3;--blue:#3478f6;
+--purple:#8b5cf6;--pink:#ed4b9b;--border:#26334d;
 }
 *{box-sizing:border-box}
-body{
- margin:0;background:
- radial-gradient(ellipse at 10% 0%,#20214a55,transparent 35%),
- radial-gradient(ellipse at 90% 15%,#163b5a44,transparent 35%),
- var(--bg);
- color:var(--text);font-family:Arial,sans-serif;
- min-height:100vh
-}
-button,input,textarea,select{font:inherit}
-button{cursor:pointer;transition:.2s}
-button:hover{filter:brightness(1.15);transform:translateY(-1px)}
-input,textarea,select{
- width:100%;padding:12px;margin:6px 0;
- background:#0b1426;color:white;
- border:1px solid var(--border);border-radius:11px;
- outline:none
-}
-input:focus,textarea:focus,select:focus{border-color:var(--cyan)}
-textarea{min-height:90px;resize:vertical}
-label{color:var(--muted);font-size:13px}
-button.primary{
- border:0;border-radius:11px;padding:11px 17px;
- color:white;background:var(--gradient);font-weight:bold
-}
-button.secondary{
- background:var(--panel2);color:white;
- border:1px solid var(--border);border-radius:10px;padding:10px 14px
-}
-button.danger{
- background:#68233b;color:white;border:0;
- border-radius:9px;padding:9px 13px
-}
+body{margin:0;background:var(--bg);color:var(--text);
+font-family:Arial,sans-serif}
+button,input,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:12px;padding:12px 16px;
+background:linear-gradient(110deg,var(--blue),var(--purple));color:white}
+input,textarea{width:100%;padding:13px;border-radius:12px;
+border:1px solid var(--border);background:#0b1425;color:white;
+outline:none;margin:7px 0}
+a{color:#8eb8ff;text-decoration:none}
+header{height:65px;display:flex;align-items:center;justify-content:space-between;
+padding:0 18px;border-bottom:1px solid var(--border);
+background:#0b1323;position:sticky;top:0;z-index:5}
+.logo{font-size:25px;font-weight:900;letter-spacing:2px;
+background:linear-gradient(90deg,#3988ff,#b16cff,#ff58a6);
+background-clip:text;color:transparent}
+.small{color:var(--muted);font-size:13px}
+.layout{display:grid;grid-template-columns:220px minmax(0,650px) 220px;
+gap:18px;max-width:1200px;margin:20px auto;padding:0 12px}
+.panel,.card{background:var(--panel);border:1px solid var(--border);
+border-radius:17px;padding:16px;margin-bottom:15px}
+nav button{display:block;width:100%;text-align:left;margin:5px 0;
+background:transparent;color:var(--text)}
+nav button:hover,.active{background:var(--panel2)}
+h2,h3{margin-top:5px}
+.post{padding:16px;border-bottom:1px solid var(--border)}
+.post:last-child{border:0}
+.post img,.post video{width:100%;max-height:430px;object-fit:contain;
+border-radius:13px;margin-top:12px;background:#050914}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions button{background:var(--panel2);padding:9px 13px}
+.storyrow{display:flex;gap:10px;overflow:auto}
+.story{min-width:65px;text-align:center;color:var(--muted)}
+.story img{width:58px;height:58px;border-radius:50%;
+border:3px solid var(--purple);object-fit:cover}
 .hidden{display:none!important}
-.muted{color:var(--muted);font-size:13px}
-.small{font-size:12px;color:var(--muted)}
-.logo{
- font-size:29px;font-weight:1000;letter-spacing:3px;
- background:var(--gradient);color:transparent;
- background-clip:text;-webkit-background-clip:text
-}
-.tag{
- display:inline-block;padding:5px 10px;margin:3px;
- border-radius:20px;background:#202e4c;color:#cbd9ff;font-size:12px
-}
-#auth{
- max-width:440px;margin:6vh auto;padding:30px;
- background:linear-gradient(145deg,#17233d,#101629);
- border:1px solid var(--border);border-radius:25px;
- box-shadow:0 25px 90px #0008
-}
-.auth-logo{text-align:center;padding:15px 0 25px}
-.auth-logo .logo{font-size:43px}
-.auth-subtitle{color:var(--muted);letter-spacing:3px;font-size:11px}
-.auth-glow{
- width:110px;height:4px;margin:18px auto;
- background:var(--gradient);border-radius:9px
-}
-#notice{color:#8ce7c1;font-size:13px;min-height:20px;margin:10px 0}
-.auth-buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-header{
- position:sticky;top:0;z-index:20;
- background:#0b1223eF;backdrop-filter:blur(20px);
- border-bottom:1px solid var(--border);
- padding:12px 22px;display:flex;align-items:center;
- justify-content:space-between
-}
-.header-left{display:flex;align-items:center;gap:12px}
-.header-logo{font-size:25px}
-.header-actions{display:flex;align-items:center;gap:10px}
-.layout{
- display:grid;grid-template-columns:230px minmax(0,760px) 245px;
- gap:18px;max-width:1450px;margin:auto;padding:20px
-}
-nav,.panel,.card{
- background:linear-gradient(145deg,#151f34,#10192b);
- border:1px solid var(--border);border-radius:17px;
- padding:15px;margin-bottom:14px;
- box-shadow:0 8px 25px #0002
-}
-nav{position:sticky;top:90px}
-nav button{
- display:flex;align-items:center;gap:12px;
- width:100%;text-align:left;background:transparent;
- color:var(--text);border:0;border-radius:11px;
- padding:12px;margin:2px 0;font-size:14px
-}
-nav button:hover,nav button.active{
- background:linear-gradient(90deg,#26365b,#1a2945)
-}
-.nav-icon{width:24px;text-align:center;font-size:18px}
-.page{display:none;animation:fade .25s ease}
-.page.show{display:block}
-@keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
-.page-title{font-size:23px;margin:4px 0 17px}
-.row{display:flex;align-items:center;gap:10px}
-.between{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.avatar{
- width:42px;height:42px;object-fit:cover;border-radius:50%;
- background:#263c60;display:inline-flex;align-items:center;
- justify-content:center;flex-shrink:0
-}
-.avatar.large{width:85px;height:85px}
-.post-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.post-content{white-space:pre-wrap;line-height:1.6;margin:15px 0}
-.post-image{width:100%;max-height:520px;object-fit:contain;border-radius:13px}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-.actions button{flex:1}
-.feed-card{overflow:hidden}
-.story-strip{display:flex;gap:12px;overflow-x:auto;padding:8px 0}
-.story-circle{
- width:65px;height:65px;border-radius:50%;padding:3px;
- background:var(--gradient);flex-shrink:0
-}
-.story-circle img{
- width:100%;height:100%;object-fit:cover;border-radius:50%;
- border:3px solid var(--panel)
-}
-.video-feed{display:grid;gap:16px}
-.video-card{
- position:relative;background:#000;border-radius:17px;
- overflow:hidden;border:1px solid var(--border);
- scroll-snap-align:start
-}
-.video-card video{
- width:100%;height:min(76vh,760px);
- object-fit:contain;background:#000;display:block
-}
-.video-info{padding:14px;background:#10192b}
-.video-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.video-actions button{flex:1}
-.video-comments{margin-top:10px}
-.video-comments p{font-size:13px;color:var(--muted)}
-.video-upload{border:1px dashed #53688f;padding:17px;border-radius:15px}
-.profile-cover{
- height:155px;border-radius:14px;
- background:linear-gradient(120deg,#1d3260,#663b86,#ad477d);
- background-size:cover;background-position:center
-}
-.profile-summary{display:flex;align-items:center;gap:15px;margin-top:-30px;padding:0 12px}
-.profile-summary .avatar{border:4px solid var(--panel);width:80px;height:80px}
-.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:15px}
-.stat{text-align:center;padding:13px;background:#0d1729;border-radius:12px}
-.stat strong{display:block;font-size:20px}
-.setting-section{border-bottom:1px solid var(--border);padding:14px 0}
-.setting-section:last-child{border:0}
-.color-row{display:flex;gap:12px;align-items:center;margin:10px 0}
-.color-row input{width:55px;height:40px;padding:3px}
-.empty{text-align:center;color:var(--muted);padding:28px}
-.rightbar .panel{position:relative}
-footer{text-align:center;color:var(--muted);padding:25px}
-.bottom-nav{display:none}
-#profileStats{margin-top:12px}
-.check-row{display:flex;align-items:center;gap:8px}
-.check-row input{width:auto}
-@media(max-width:1050px){
- .layout{grid-template-columns:200px minmax(0,1fr)}
- .rightbar{display:none}
-}
-@media(max-width:720px){
- header{padding:10px 13px}
- .header-logo{font-size:22px}
- .layout{display:block;padding:10px 10px 85px}
- .layout>aside:first-child{display:none}
- .rightbar{display:none}
- .bottom-nav{
-  display:flex;position:fixed;bottom:0;left:0;right:0;
-  z-index:50;justify-content:space-around;align-items:center;
-  padding:8px 3px calc(8px + env(safe-area-inset-bottom));
-  background:#0c1426f5;backdrop-filter:blur(20px);
-  border-top:1px solid var(--border)
- }
- .bottom-nav button{
-  background:none;border:0;color:var(--muted);
-  font-size:19px;padding:7px
- }
- .bottom-nav button span{display:block;font-size:9px;margin-top:3px}
- .bottom-nav button.active{color:var(--cyan)}
- .video-card video{height:67vh}
- #auth{margin:4vh 13px;padding:23px}
- .auth-logo .logo{font-size:37px}
- .stat strong{font-size:17px}
+#auth{max-width:430px;margin:9vh auto;padding:25px}
+#auth h1{text-align:center}
+#message{padding:10px;color:#ffb6c8}
+#app{display:none}
+footer{text-align:center;color:var(--muted);padding:30px}
+@media(max-width:850px){
+.layout{grid-template-columns:1fr}
+.left,.right{display:none}
+header{padding:0 12px}
 }
 </style>
 </head>
 <body>
 
-<!-- AUTH -->
-<div id="auth" class="panel">
- <div class="auth-logo">
-  <div class="logo">VYORA</div>
-  <div class="auth-subtitle">YOUR WORLD. YOUR PEOPLE.</div>
-  <div class="auth-glow"></div>
-  <p>Discover your world. Connect with everyone.</p>
- </div>
- <div id="notice"></div>
- <input id="email" type="email" placeholder="Email address" autocomplete="email">
- <div class="row">
-  <input id="password" type="password" placeholder="Password" autocomplete="current-password">
-  <button class="secondary" onclick="togglePassword()">Show</button>
- </div>
- <div class="auth-buttons">
-  <button class="primary" onclick="login()">Sign in</button>
-  <button class="secondary" onclick="register()">Create account</button>
- </div>
- <button class="secondary" style="width:100%;margin-top:12px" onclick="resetPassword()">Forgot password?</button>
- <p class="small" style="text-align:center;margin-top:20px">VYORA GLOBAL © 2026</p>
-</div>
-
-<!-- APPLICATION -->
-<div id="app" class="hidden">
 <header>
- <div class="header-left">
-  <div class="logo header-logo">VYORA</div>
-  <div class="small">GLOBAL</div>
- </div>
- <div class="header-actions">
-  <span id="topUser" class="small"></span>
-  <button class="secondary" onclick="showPage('notifications')">🔔</button>
-  <button class="secondary" onclick="logout()">Logout</button>
- </div>
+<div class="logo">VYORA</div>
+<div class="small">YOUR WORLD. YOUR PEOPLE.</div>
+<button onclick="signOut()" id="logout" class="hidden">خروج</button>
 </header>
 
+<section id="auth" class="panel">
+<h1 class="logo">VYORA GLOBAL</h1>
+<p class="small" style="text-align:center">عالمك، أصدقاؤك، قصصك.</p>
+<div id="message"></div>
+<input id="email" type="email" placeholder="البريد الإلكتروني">
+<input id="password" type="password" placeholder="كلمة المرور">
+<input id="username" placeholder="اسم المستخدم (للحساب الجديد)">
+<button style="width:100%" onclick="signIn()">تسجيل الدخول</button>
+<button style="width:100%;margin-top:10px" onclick="signUp()">إنشاء حساب جديد</button>
+<button style="width:100%;margin-top:10px;background:#26334d" onclick="resetPassword()">نسيت كلمة المرور؟</button>
+</section>
+
+<div id="app">
 <div class="layout">
-<aside>
-<nav id="navigation">
- <button onclick="showPage('home')"><span class="nav-icon">⌂</span>Home</button>
- <button onclick="showPage('videos')"><span class="nav-icon">▶</span>Videos</button>
- <button onclick="showPage('live')"><span class="nav-icon">🔴</span>Live</button>
- <button onclick="showPage('explore')"><span class="nav-icon">⌕</span>Explore</button>
- <button onclick="showPage('messages')"><span class="nav-icon">✉</span>Messages</button>
- <button onclick="showPage('stories')"><span class="nav-icon">◉</span>Stories</button>
- <button onclick="showPage('groups')"><span class="nav-icon">◎</span>Groups</button>
- <button onclick="showPage('gaming')"><span class="nav-icon">🎮</span>Gaming</button>
- <button onclick="showPage('market')"><span class="nav-icon">🛍</span>Marketplace</button>
- <button onclick="showPage('profile')"><span class="nav-icon">♙</span>Profile</button>
- <button onclick="showPage('notifications')"><span class="nav-icon">🔔</span>Notifications</button>
- <button onclick="showPage('settings')"><span class="nav-icon">⚙</span>Settings</button>
- <button id="adminNav" class="hidden" onclick="showPage('admin')"><span class="nav-icon">🛡</span>Admin</button>
+<aside class="left">
+<div class="panel">
+<h3>القائمة</h3>
+<nav>
+<button onclick="showPage('home')">🏠 الرئيسية</button>
+<button onclick="showPage('explore')">🔎 استكشاف</button>
+<button onclick="showPage('videos')">🎬 الفيديوهات</button>
+<button onclick="showPage('messages')">💬 الرسائل</button>
+<button onclick="showPage('groups')">👥 المجموعات</button>
+<button onclick="showPage('market')">🛍️ السوق</button>
+<button onclick="showPage('notifications')">🔔 الإشعارات</button>
+<button onclick="showPage('profile')">👤 حسابي</button>
+<button onclick="showPage('settings')">⚙️ الإعدادات</button>
 </nav>
+</div>
 </aside>
 
 <main>
-<section id="home" class="page show">
- <div class="card">
-  <div class="between"><h2 class="page-title">Your world</h2><span class="tag">GLOBAL FEED</span></div>
-  <div class="story-strip" id="homeStories"></div>
-  <textarea id="postText" placeholder="What's happening in your world?"></textarea>
-  <input id="postImage" type="file" accept="image/*">
-  <button class="primary" onclick="publish()">＋ Publish post</button>
- </div>
- <div id="feed"></div>
+<section id="home" class="page">
+<div class="panel">
+<h3>القصص</h3>
+<div class="storyrow">
+<div class="story">＋<p>قصتك</p></div>
+<div class="story">🌍<p>العالم</p></div>
+<div class="story">✨<p>الأصدقاء</p></div>
+</div>
+</div>
+
+<div class="panel">
+<h3>ماذا تريد أن تشارك؟</h3>
+<textarea id="postText" rows="3" placeholder="اكتب منشوراً جديداً..."></textarea>
+<input type="file" id="postFile" accept="image/*,video/*">
+<button onclick="createPost()">نشر الآن</button>
+</div>
+<div class="panel">
+<h3>آخر المنشورات</h3>
+<div id="feed">جارٍ تحميل المنشورات...</div>
+</div>
 </section>
 
-<section id="videos" class="page">
- <div class="card">
-  <h2 class="page-title">▶ VYORA Videos</h2>
-  <p class="muted">Discover videos from around the world.</p>
-  <div class="video-upload">
-   <input id="videoFile" type="file" accept="video/mp4,video/webm,video/quicktime">
-   <input id="videoCaption" placeholder="Write a caption for your video">
-   <button class="primary" onclick="uploadVideo()">Upload video</button>
-   <div id="videoResult"></div>
-  </div>
- </div>
- <div id="videoFeed" class="video-feed"></div>
+<section id="explore" class="page hidden">
+<div class="panel"><h2>استكشاف</h2>
+<p>اكتشف المنشورات والمستخدمين في VYORA.</p>
+<input id="searchText" placeholder="ابحث عن اسم مستخدم">
+<button onclick="searchUsers()">بحث</button>
+<div id="searchResults"></div></div>
 </section>
 
-<section id="live" class="page">
- <div class="card">
-  <h2 class="page-title">🔴 VYORA LIVE</h2>
-  <p>Go live and connect with your community.</p>
-  <span class="tag">LiveKit</span><span class="tag">Live rooms</span>
-  <p class="muted">Live broadcasting requires a secure server-side LiveKit token service and room configuration. This project is not yet configured to start broadcasts.</p>
- </div>
-</section>
+<section id="videos" class="page hidden">
+<div class="panel"><h2>VYORA Videos</h2>
+<p>مساحة الفيديوهات القصيرة.</p>
+<p class="small">سيتم ربط عرض الفيديوهات ورفعها في مرحلة تفعيل الفيديوهات.</p>
+</div></section>
 
-<section id="explore" class="page">
- <div class="card">
-  <h2 class="page-title">Explore people</h2>
-  <input id="searchPeople" placeholder="Search username or name">
-  <button class="primary" onclick="searchUsers()">Search</button>
-  <div id="peopleResults"></div>
- </div>
-</section>
+<section id="messages" class="page hidden">
+<div class="panel"><h2>الرسائل</h2>
+<p>محادثاتك ستظهر هنا بعد تفعيل واجهة المحادثات.</p>
+</div></section>
 
-<section id="messages" class="page">
- <div class="card">
-  <h2 class="page-title">✉ Messages</h2>
-  <button class="primary" onclick="loadConversations()">Refresh conversations</button>
-  <div id="conversationList"></div>
-  <div id="messageArea"></div>
- </div>
-</section>
+<section id="groups" class="page hidden">
+<div class="panel"><h2>المجموعات</h2>
+<p>مجتمعك ومجموعاتك في مكان واحد.</p>
+</div></section>
 
-<section id="stories" class="page">
- <div class="card">
-  <h2 class="page-title">◉ Stories</h2>
-  <input id="storyUrl" placeholder="Public image or video URL">
-  <select id="storyType"><option value="image">Image</option><option value="video">Video</option></select>
-  <input id="storyCaption" placeholder="Story caption">
-  <button class="primary" onclick="publishStory()">Publish story</button>
- </div>
- <div id="storyList"></div>
-</section>
+<section id="market" class="page hidden">
+<div class="panel"><h2>VYORA Market</h2>
+<p>مساحة البيع والشراء.</p>
+</div></section>
 
-<section id="groups" class="page">
- <div class="card">
-  <h2 class="page-title">◎ Groups</h2>
-  <input id="groupName" placeholder="Group name">
-  <textarea id="groupDescription" placeholder="Description"></textarea>
-  <label class="check-row"><input id="groupPrivate" type="checkbox"> Private group</label>
-  <button class="primary" onclick="createGroup()">Create group</button>
- </div>
- <div id="groupList"></div>
-</section>
+<section id="notifications" class="page hidden">
+<div class="panel"><h2>الإشعارات</h2>
+<p>إشعارات حسابك ستظهر هنا.</p>
+</div></section>
 
-<section id="gaming" class="page">
- <div class="card">
-  <h2 class="page-title">🎮 VYORA Gaming</h2>
-  <p>Gaming community</p>
-  <p class="muted">Game integrations, player profiles, tournaments and leaderboards can be connected in a future release.</p>
- </div>
-</section>
+<section id="profile" class="page hidden">
+<div class="panel"><h2>ملفي الشخصي</h2>
+<div id="profileInfo"></div>
+<input id="displayName" placeholder="الاسم الظاهر">
+<input id="bio" placeholder="نبذة عنك">
+<button onclick="saveProfile()">حفظ الملف الشخصي</button>
+</div></section>
 
-<section id="market" class="page">
- <div class="card">
-  <h2 class="page-title">🛍 Marketplace</h2>
-  <input id="productTitle" placeholder="Product name">
-  <textarea id="productDescription" placeholder="Description"></textarea>
-  <input id="productPrice" type="number" min="0" step="0.01" placeholder="Price">
-  <select id="productCurrency"><option>EUR</option><option>TND</option><option>USD</option></select>
-  <input id="productCategory" placeholder="Category">
-  <input id="productImage" placeholder="Public image URL (optional)">
-  <button class="primary" onclick="createListing()">Publish listing</button>
- </div>
- <div id="marketList"></div>
-</section>
-
-<section id="profile" class="page">
- <div class="card">
-  <h2 class="page-title">My profile</h2>
-  <div id="profileCoverPreview" class="profile-cover"></div>
-  <div class="profile-summary">
-   <img id="profileAvatarPreview" class="avatar" alt="Profile">
-   <div><b id="profileDisplayPreview">Your profile</b><div class="muted" id="profileHandle"></div></div>
-  </div>
-  <div class="stat-grid" id="profileStats"></div>
-  <div class="setting-section">
-   <input id="profileUsername" placeholder="Username">
-   <input id="profileName" placeholder="Display name">
-   <input id="profileAvatar" placeholder="Avatar image URL">
-   <input id="profileCover" placeholder="Cover image URL">
-   <textarea id="profileBio" placeholder="About me"></textarea>
-   <input id="profileWebsite" placeholder="Website">
-   <button class="primary" onclick="saveProfile()">Save profile</button>
-  </div>
- </div>
-</section>
-
-<section id="notifications" class="page">
- <div class="card">
-  <h2 class="page-title">🔔 Notifications</h2>
-  <button class="primary" onclick="loadNotifications()">Refresh</button>
-  <div id="notificationList"></div>
- </div>
-</section>
-
-<section id="settings" class="page">
- <div class="card">
-  <h2 class="page-title">⚙ Settings & Account Center</h2>
-
-  <div class="setting-section">
-   <h3>🌍 Language</h3>
-   <select id="language" onchange="changeLanguage()">
-    <option value="en">English</option>
-    <option value="fr">Français</option>
-    <option value="ar">العربية</option>
-   </select>
-  </div>
-
-  <div class="setting-section">
-   <h3>🎨 Theme presets</h3>
-   <select id="theme" onchange="changeTheme()">
-    <option value="blue">Ocean Blue</option>
-    <option value="pink">Purple Pink</option>
-    <option value="cyan">Cyber Cyan</option>
-    <option value="sunset">Sunset</option>
-    <option value="gold">Luxury Gold</option>
-    <option value="custom">Custom colors</option>
-   </select>
-  </div>
-
-  <div class="setting-section">
-   <h3>Custom colors</h3>
-   <div class="color-row"><label>Background</label><input id="customBg" type="color" value="#080d1b"></div>
-   <div class="color-row"><label>Panels</label><input id="customPanel" type="color" value="#111a2d"></div>
-   <div class="color-row"><label>Primary</label><input id="customPrimary" type="color" value="#3985ff"></div>
-   <div class="color-row"><label>Accent</label><input id="customAccent" type="color" value="#ff438b"></div>
-   <button class="primary" onclick="saveCustomTheme()">Apply and save colors</button>
-  </div>
-
-  <div class="setting-section">
-   <h3>🔐 Privacy & security</h3>
-   <p class="muted">Use your email provider and account security settings to protect your account. More privacy controls will be connected in later releases.</p>
-   <button class="secondary" onclick="resetPassword()">Send password reset email</button>
-  </div>
-
-  <div class="setting-section">
-   <h3>🔔 Notifications</h3>
-   <label class="check-row"><input type="checkbox" id="prefNotifications" checked onchange="saveSettings()"> Enable notification preference</label>
-  </div>
-
-  <div class="setting-section">
-   <h3>Account</h3>
-   <p class="muted" id="settingsEmail"></p>
-   <button class="danger" onclick="logout()">Sign out</button>
-  </div>
-  <p class="small">Settings are saved to your VYORA account when the database policy allows it.</p>
- </div>
-</section>
-
-<section id="admin" class="page">
- <div class="card">
-  <h2 class="page-title">🛡 VYORA Admin Center</h2>
-  <p class="muted">This section is visible only if the signed-in account has a server-assigned admin role.</p>
-  <div id="adminContent"></div>
- </div>
-</section>
+<section id="settings" class="page hidden">
+<div class="panel"><h2>الإعدادات</h2>
+<label>اللغة</label>
+<select id="language" onchange="setLanguage()">
+<option value="ar">العربية</option>
+<option value="fr">Français</option>
+<option value="en">English</option>
+</select>
+<p class="small">إعدادات الحساب والخصوصية.</p>
+</div></section>
 </main>
 
-<aside class="rightbar">
- <div class="panel">
-  <div class="logo">VYORA</div>
-  <p class="muted">Your world. Your people.</p>
-  <span class="tag">Social</span><span class="tag">Videos</span><span class="tag">Community</span>
- </div>
- <div class="panel">
-  <h3>Your account</h3>
-  <div id="sideEmail" class="muted"></div>
-  <p class="small">Welcome to VYORA GLOBAL.</p>
- </div>
- <div class="panel">
-  <h3>Discover</h3>
-  <button class="secondary" style="width:100%" onclick="showPage('explore')">Find people</button>
- </div>
+<aside class="right">
+<div class="panel"><h3>VYORA GLOBAL</h3>
+<p class="small">Your World. Your People.</p>
+<p class="small">تواصل، شارك، واكتشف العالم.</p>
+</div>
+<div class="panel"><h3>حسابك</h3><div id="sideUser" class="small"></div></div>
 </aside>
 </div>
-
-<div class="bottom-nav">
- <button onclick="showPage('home')" data-mobile="home">⌂<span>Home</span></button>
- <button onclick="showPage('videos')" data-mobile="videos">▶<span>Videos</span></button>
- <button onclick="showPage('explore')" data-mobile="explore">⌕<span>Explore</span></button>
- <button onclick="showPage('messages')" data-mobile="messages">✉<span>Messages</span></button>
- <button onclick="showPage('profile')" data-mobile="profile">♙<span>Profile</span></button>
 </div>
 
-<footer>VYORA GLOBAL © 2026 — Your World. Your People.</footer>
-</div>
+<footer>VYORA GLOBAL © 2026</footer>
 
 <script>
-/* -------------------------------------------------
-   VYORA GLOBAL 4.0
-   Existing Supabase project and public key
--------------------------------------------------- */
-const SUPABASE_URL="https://jrphyjulvglhcomokwlz.supabase.co";
-const SUPABASE_KEY="sb_publishable_YKxcN3ToIE83BK75YYUypw_OxaOi79q";
-const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const SUPABASE_URL = "https://jrphyjulvglhcomokwlz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_YKxcN3ToIE83BK75YYUypw_OxaOi79q";
 
-let currentUser=null;
-let currentConversation=null;
-let userSettings={};
-let currentRole="user";
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser = null;
 
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-}[c]));
-const alertError=e=>alert(e?.message||String(e));
-
-function notice(s){$("notice").textContent=s}
-function togglePassword(){
- const p=$("password");
- p.type=p.type==="password"?"text":"password";
+function message(text){
+ document.getElementById("message").textContent=text;
 }
-async function login(){
- const email=$("email").value.trim();
- const password=$("password").value;
- if(!email||!password)return notice("Enter your email and password.");
- const {data,error}=await db.auth.signInWithPassword({email,password});
- if(error)return notice(error.message);
- currentUser=data.user;
+
+async function signIn(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ if(!email||!password){message("أدخل البريد الإلكتروني وكلمة المرور.");return;}
+ message("جارٍ تسجيل الدخول...");
+ const {error}=await db.auth.signInWithPassword({email,password});
+ if(error){message(error.message);return;}
  await startApp();
 }
-async function register(){
- const email=$("email").value.trim();
- const password=$("password").value;
- if(!email||password.length<6)return notice("Enter an email and a password of at least 6 characters.");
+
+async function signUp(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const username=document.getElementById("username").value.trim();
+ if(!email||!password||!username){message("أدخل البريد وكلمة المرور واسم المستخدم.");return;}
+ if(password.length<6){message("كلمة المرور يجب أن تكون 6 أحرف على الأقل.");return;}
+ message("جارٍ إنشاء الحساب...");
  const {data,error}=await db.auth.signUp({email,password});
- if(error)return notice(error.message);
- if(!data.session)return notice("Account created. Check your email to confirm your account.");
- currentUser=data.user;
- await startApp();
+ if(error){message(error.message);return;}
+ if(data.user){
+  const {error:profileError}=await db.from("profiles").upsert({
+   id:data.user.id,username:username,display_name:username
+  });
+  if(profileError){message("تم إنشاء الحساب، لكن تعذر إنشاء الملف الشخصي: "+profileError.message);return;}
+ }
+ if(data.session){await startApp();}
+ else{message("تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيده ثم سجّل الدخول.");}
 }
+
 async function resetPassword(){
- const email=$("email").value.trim();
- if(!email)return notice("Enter your email first.");
+ const email=document.getElementById("email").value.trim();
+ if(!email){message("أدخل بريدك الإلكتروني أولاً.");return;}
  const {error}=await db.auth.resetPasswordForEmail(email);
- if(error)return notice(error.message);
- notice("Password reset email requested. Check your inbox.");
+ message(error?error.message:"تم إرسال رابط إعادة تعيين كلمة المرور إذا كان البريد مسجلاً.");
 }
-async function logout(){
- await db.auth.signOut();
- currentUser=null;
- $("app").classList.add("hidden");
- $("auth").classList.remove("hidden");
-}
+
 async function startApp(){
- if(!currentUser)return;
- $("auth").classList.add("hidden");
- $("app").classList.remove("hidden");
- $("topUser").textContent=currentUser.email;
- $("sideEmail").textContent=currentUser.email;
- $("settingsEmail").textContent=currentUser.email;
- await loadSettings();
- await loadRole();
+ const {data}=await db.auth.getUser();
+ if(!data.user)return;
+ currentUser=data.user;
+ document.getElementById("auth").style.display="none";
+ document.getElementById("app").style.display="block";
+ document.getElementById("logout").classList.remove("hidden");
+ document.getElementById("sideUser").textContent=currentUser.email;
  await loadProfile();
  await loadPosts();
- await loadHomeStories();
-}
-async function showPage(id){
- document.querySelectorAll(".page").forEach(p=>p.classList.remove("show"));
- $(id)?.classList.add("show");
- document.querySelectorAll("#navigation button").forEach(b=>b.classList.remove("active"));
- const names=["home","videos","live","explore","messages","stories","groups","gaming","market","profile","notifications","settings","admin"];
- const index=names.indexOf(id);
- if(index>=0)document.querySelectorAll("#navigation button")[index]?.classList.add("active");
- document.querySelectorAll(".bottom-nav button").forEach(b=>{
-  b.classList.toggle("active",b.dataset.mobile===id);
- });
- if(id==="videos")loadVideos();
- if(id==="stories")loadStories();
- if(id==="groups")loadGroups();
- if(id==="market")loadListings();
- if(id==="notifications")loadNotifications();
- if(id==="messages")loadConversations();
- if(id==="profile")loadProfile();
- if(id==="home"){loadPosts();loadHomeStories();}
- if(id==="settings")loadSettings();
- if(id==="admin")loadAdmin();
 }
 
-/* POSTS */
-async function publish(){
- const content=$("postText").value.trim();
- const file=$("postImage").files[0];
- if(!content&&!file)return alert("Write something or choose an image.");
- let image_url=null;
- if(file){
-  if(file.size>5*1024*1024)return alert("Image maximum size is 5 MB.");
-  const path=currentUser.id+"/"+Date.now()+"_"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-  const {error}=await db.storage.from("posts").upload(path,file);
-  if(error)return alert("Image upload: "+error.message);
-  image_url=db.storage.from("posts").getPublicUrl(path).data.publicUrl;
- }
- const {error}=await db.from("posts").insert({
-  user_id:currentUser.id,author_email:currentUser.email,content,image_url
- });
- if(error)return alert(error.message);
- $("postText").value="";
- $("postImage").value="";
- await loadPosts();
+async function signOut(){
+ await db.auth.signOut();
+ location.reload();
 }
-async function loadPosts(){
- const {data,error}=await db.from("posts").select("*").order("created_at",{ascending:false}).limit(50);
- if(error){$("feed").innerHTML=esc(error.message);return;}
- $("feed").innerHTML="";
- for(const p of data||[]){
-  const [likes,comments]=await Promise.all([
-   db.from("likes").select("user_id").eq("post_id",p.id),
-   db.from("comments").select("*").eq("post_id",p.id).order("created_at")
-  ]);
-  if(likes.error||comments.error)continue;
-  const liked=(likes.data||[]).some(x=>x.user_id===currentUser.id);
-  const el=document.createElement("article");
-  el.className="card feed-card";
-  el.innerHTML=`
-   <div class="post-head"><div class="row"><div class="avatar">V</div><b>${esc(p.author_email||"VYORA user")}</b></div>
-   <span class="muted">${p.created_at?new Date(p.created_at).toLocaleString():""}</span></div>
-   <div class="post-content">${esc(p.content)}</div>
-   ${p.image_url?`<img class="post-image" src="${esc(p.image_url)}" alt="Post image">`:""}
-   <div class="actions">
-    <button class="secondary" data-like="${esc(p.id)}">${liked?"♥ Liked":"♡ Like"} (${likes.data.length})</button>
-    <button class="secondary" data-save="${esc(p.id)}">☆ Save</button>
-   </div>
-   <div>${(comments.data||[]).map(c=>`<p class="muted"><b>${c.user_id===currentUser.id?"You":"Member"}:</b> ${esc(c.content)}</p>`).join("")}</div>
-   <input data-comment="${esc(p.id)}" placeholder="Write a comment">
-   <button class="primary" data-send="${esc(p.id)}">Comment</button>`;
-  $("feed").appendChild(el);
- }
-}
-$("feed").addEventListener("click",async e=>{
- const like=e.target.dataset.like;
- const send=e.target.dataset.send;
- const save=e.target.dataset.save;
- if(like){
-  const {data,error}=await db.from("likes").select("post_id").eq("post_id",like).eq("user_id",currentUser.id).maybeSingle();
-  if(error)return alert(error.message);
-  const result=data
-   ?await db.from("likes").delete().eq("post_id",like).eq("user_id",currentUser.id)
-   :await db.from("likes").insert({post_id:like,user_id:currentUser.id});
-  if(result.error)alert(result.error.message);else loadPosts();
- }
- if(send){
-  const input=$("feed").querySelector(`[data-comment="${CSS.escape(send)}"]`);
-  if(!input?.value.trim())return;
-  const {error}=await db.from("comments").insert({
-   post_id:send,user_id:currentUser.id,content:input.value.trim()
-  });
-  if(error)alert(error.message);else loadPosts();
- }
- if(save){
-  const {error}=await db.from("saved_posts").upsert({user_id:currentUser.id,post_id:save});
-  if(error)alert(error.message);else alert("Post saved.");
- }
-});
 
-/* PROFILE */
+function showPage(name){
+ document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+ document.getElementById(name).classList.remove("hidden");
+}
+
 async function loadProfile(){
  const {data,error}=await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();
- if(error)console.log("Profile:",error.message);
+ if(error){console.error(error);return;}
  if(data){
-  $("profileUsername").value=data.username||"";
-  $("profileName").value=data.display_name||"";
-  $("profileAvatar").value=data.avatar_url||"";
-  $("profileCover").value=data.cover_url||"";
-  $("profileBio").value=data.bio||"";
-  $("profileWebsite").value=data.website||"";
-  $("profileDisplayPreview").textContent=data.display_name||data.username||"Your profile";
-  $("profileHandle").textContent=data.username?"@"+data.username:"";
-  if(data.cover_url)$("profileCoverPreview").style.backgroundImage=`url("${data.cover_url}")`;
-  if(data.avatar_url)$("profileAvatarPreview").src=data.avatar_url;
+  document.getElementById("displayName").value=data.display_name||"";
+  document.getElementById("bio").value=data.bio||"";
+  document.getElementById("profileInfo").textContent="@"+(data.username||"");
  }
- const {count}=await db.from("follows").select("*",{count:"exact",head:true}).eq("following_id",currentUser.id);
- const {count:following}=await db.from("follows").select("*",{count:"exact",head:true}).eq("follower_id",currentUser.id);
- $("profileStats").innerHTML=`
-  <div class="stat"><strong>${count||0}</strong><span class="small">Followers</span></div>
-  <div class="stat"><strong>${following||0}</strong><span class="small">Following</span></div>
-  <div class="stat"><strong>V</strong><span class="small">VYORA</span></div>`;
 }
+
 async function saveProfile(){
- const username=$("profileUsername").value.trim().toLowerCase().replace(/[^a-z0-9_.]/g,"");
- if(!username)return alert("Choose a username.");
- const profile={
-  id:currentUser.id,username,
-  display_name:$("profileName").value.trim(),
-  avatar_url:$("profileAvatar").value.trim()||null,
-  cover_url:$("profileCover").value.trim()||null,
-  bio:$("profileBio").value.trim(),
-  website:$("profileWebsite").value.trim()
- };
- const {error}=await db.from("profiles").upsert(profile);
- if(error)return alert(error.message);
- alert("Profile saved.");
- loadProfile();
+ const display_name=document.getElementById("displayName").value.trim();
+ const bio=document.getElementById("bio").value.trim();
+ const {error}=await db.from("profiles").update({display_name,bio}).eq("id",currentUser.id);
+ alert(error?error.message:"تم حفظ الملف الشخصي.");
 }
 
-/* EXPLORE & FOLLOW */
+async function loadPosts(){
+ const feed=document.getElementById("feed");
+ feed.textContent="جارٍ تحميل المنشورات...";
+ const {data,error}=await db.from("posts").select("*").order("created_at",{ascending:false}).limit(30);
+ if(error){feed.textContent="تعذر تحميل المنشورات: "+error.message;return;}
+ feed.innerHTML="";
+ if(!data||data.length===0){feed.textContent="لا توجد منشورات بعد. كن أول من ينشر!";return;}
+ data.forEach(post=>{
+  const item=document.createElement("article");
+  item.className="post";
+  const content=document.createElement("p");
+  content.textContent=post.content||post.text||post.caption||"";
+  item.appendChild(content);
+  const media=post.media_url||post.image_url||post.video_url;
+  if(media){
+   if(/\.(mp4|webm|mov)(\?.*)?$/i.test(media)){
+    const video=document.createElement("video");
+    video.src=media;video.controls=true;item.appendChild(video);
+   }else{
+    const img=document.createElement("img");
+    img.src=media;img.alt="Post image";item.appendChild(img);
+   }
+  }
+  feed.appendChild(item);
+ });
+}
+
+async function createPost(){
+ const text=document.getElementById("postText").value.trim();
+ const file=document.getElementById("postFile").files[0];
+ if(!text&&!file){alert("اكتب شيئاً أو اختر صورة أو فيديو.");return;}
+ let media_url=null;
+ if(file){
+  const bucket=file.type.startsWith("video/")?"short-videos":"posts";
+  const path=currentUser.id+"/"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const {error:uploadError}=await db.storage.from(bucket).upload(path,file);
+  if(uploadError){alert("فشل رفع الملف: "+uploadError.message);return;}
+  const {data}=db.storage.from(bucket).getPublicUrl(path);
+  media_url=data.publicUrl;
+ }
+ const {error}=await db.from("posts").insert({
+  user_id:currentUser.id,content:text,media_url:media_url
+ });
+ if(error){alert("تعذر نشر المنشور: "+error.message);return;}
+ document.getElementById("postText").value="";
+ document.getElementById("postFile").value="";
+ await loadPosts();
+}
+
 async function searchUsers(){
- const q=$("searchPeople").value.trim();
- if(!q)return;
- const {data,error}=await db.from("profiles").select("*")
-  .or(`username.ilike.%${q}%,display_name.ilike.%${q}%`).limit(30);
- if(error)return alert(error.message);
- $("peopleResults").innerHTML="";
- for(const u of data||[]){
-  if(u.id===currentUser.id)continue;
-  const el=document.createElement("div");
-  el.className="card";
-  el.innerHTML=`<div class="row"><div class="avatar">V</div><div><b>${esc(u.display_name||u.username||"VYORA member")}</b><p class="muted">@${esc(u.username||"")}</p></div></div>
-   <button class="primary" data-follow="${esc(u.id)}">Follow</button>`;
-  $("peopleResults").appendChild(el);
- }
-}
-$("peopleResults").addEventListener("click",async e=>{
- const id=e.target.dataset.follow;
- if(!id)return;
- const {error}=await db.from("follows").insert({follower_id:currentUser.id,following_id:id});
- if(error&&error.code!=="23505")alert(error.message);
- else e.target.textContent="Following";
-});
-
-/* STORIES */
-async function publishStory(){
- const url=$("storyUrl").value.trim();
- if(!url)return alert("Enter a public media URL.");
- const {error}=await db.from("stories").insert({
-  user_id:currentUser.id,media_url:url,media_type:$("storyType").value,
-  caption:$("storyCaption").value.trim()
+ const term=document.getElementById("searchText").value.trim();
+ const output=document.getElementById("searchResults");
+ if(!term){output.textContent="اكتب اسم المستخدم للبحث.";return;}
+ const {data,error}=await db.from("profiles").select("username,display_name,avatar_url").ilike("username","%"+term+"%").limit(20);
+ if(error){output.textContent=error.message;return;}
+ output.innerHTML="";
+ if(!data.length){output.textContent="لم يتم العثور على حسابات.";return;}
+ data.forEach(user=>{
+  const row=document.createElement("p");
+  row.textContent=(user.display_name||user.username)+" @"+user.username;
+  output.appendChild(row);
  });
- if(error)return alert(error.message);
- $("storyUrl").value="";
- $("storyCaption").value="";
- loadStories();
-}
-async function loadStories(){
- const {data,error}=await db.from("stories").select("*")
-  .gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false});
- if(error)return $("storyList").textContent=error.message;
- $("storyList").innerHTML=(data||[]).map(s=>`
-  <div class="card"><b>${esc(s.caption||"Story")}</b>
-  ${s.media_type==="video"
-   ?`<video controls width="100%" src="${esc(s.media_url)}"></video>`
-   :`<img class="post-image" src="${esc(s.media_url)}" alt="Story">`}
-  <p class="muted">Expires: ${s.expires_at?new Date(s.expires_at).toLocaleString():""}</p>
-  ${s.user_id===currentUser.id?`<button class="danger" onclick="deleteStory('${esc(s.id)}')">Delete</button>`:""}
-  </div>`).join("")||'<div class="empty">No stories yet.</div>';
-}
-async function loadHomeStories(){
- const {data,error}=await db.from("stories").select("*")
-  .gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(20);
- if(error)return;
- $("homeStories").innerHTML=(data||[]).map(s=>`
-  <div onclick="showPage('stories')" style="text-align:center;cursor:pointer;flex-shrink:0">
-   <div class="story-circle"><img src="${esc(s.media_url)}" alt="Story"></div>
-   <span class="small">${s.user_id===currentUser.id?"Your story":"VYORA user"}</span>
-  </div>`).join("");
-}
-async function deleteStory(id){
- const {error}=await db.from("stories").delete().eq("id",id);
- if(error)alert(error.message);else loadStories();
 }
 
-/* GROUPS */
-async function createGroup(){
- const name=$("groupName").value.trim();
- if(!name)return alert("Enter group name.");
- const {data,error}=await db.from("vyora_groups").insert({
-  owner_id:currentUser.id,name,description:$("groupDescription").value.trim(),
-  is_private:$("groupPrivate").checked
- }).select().single();
- if(error)return alert(error.message);
- const join=await db.from("group_members").insert({
-  group_id:data.id,user_id:currentUser.id,role:"member"
- });
- if(join.error)alert("Group created; membership: "+join.error.message);
- $("groupName").value="";
- $("groupDescription").value="";
- loadGroups();
-}
-async function loadGroups(){
- const {data,error}=await db.from("vyora_groups").select("*").order("created_at",{ascending:false});
- if(error)return $("groupList").textContent=error.message;
- $("groupList").innerHTML=(data||[]).map(g=>`
-  <div class="card"><b>${esc(g.name)}</b><p>${esc(g.description||"")}</p>
-  <span class="tag">${g.is_private?"Private":"Public"}</span>
-  <button class="primary" onclick="joinGroup('${esc(g.id)}')">Join</button></div>`).join("")||'<div class="empty">No groups yet.</div>';
-}
-async function joinGroup(id){
- const {error}=await db.from("group_members").insert({group_id:id,user_id:currentUser.id,role:"member"});
- if(error&&error.code!=="23505")alert(error.message);
- else alert("You joined the group.");
+function setLanguage(){
+ const lang=document.getElementById("language").value;
+ localStorage.setItem("vyora-language",lang);
+ alert("تم حفظ اختيار اللغة. ترجمة جميع الصفحات ستُفعّل في مرحلة لاحقة.");
 }
 
-/* MARKETPLACE */
-async function createListing(){
- const title=$("productTitle").value.trim();
- if(!title)return alert("Enter product name.");
- const price=$("productPrice").value;
- const {error}=await db.from("marketplace_listings").insert({
-  seller_id:currentUser.id,title,
-  description:$("productDescription").value.trim(),
-  price:price?Number(price):null,currency:$("productCurrency").value,
-  category:$("productCategory").value.trim(),
-  image_url:$("productImage").value.trim()||null
- });
- if(error)return alert(error.message);
- ["productTitle","productDescription","productPrice","productCategory","productImage"].forEach(id=>$(id).value="");
- loadListings();
-}
-async function loadListings(){
- const {data,error}=await db.from("marketplace_listings").select("*")
-  .eq("status","active").order("created_at",{ascending:false});
- if(error)return $("marketList").textContent=error.message;
- $("marketList").innerHTML=(data||[]).map(p=>`
-  <div class="card">${p.image_url?`<img class="post-image" src="${esc(p.image_url)}" alt="Product">`:""}
-  <h3>${esc(p.title)}</h3><p>${esc(p.description||"")}</p>
-  <b>${p.price===null?"Price on request":esc(p.price)+" "+esc(p.currency)}</b>
-  <p class="muted">${esc(p.category||"")}</p>
-  ${p.seller_id===currentUser.id?`<button class="danger" onclick="markSold('${esc(p.id)}')">Mark sold</button>`:""}
-  </div>`).join("")||'<div class="empty">No listings yet.</div>';
-}
-async function markSold(id){
- const {error}=await db.from("marketplace_listings").update({status:"sold"}).eq("id",id);
- if(error)alert(error.message);else loadListings();
-}
-
-/* NOTIFICATIONS */
-async function loadNotifications(){
- const {data,error}=await db.from("notifications").select("*")
-  .order("created_at",{ascending:false}).limit(50);
- if(error)return $("notificationList").textContent=error.message;
- $("notificationList").innerHTML=(data||[]).map(n=>`
-  <div class="card"><b>${esc(n.type)}</b><p>${esc(n.message||"")}</p>
-  <span class="muted">${n.created_at?new Date(n.created_at).toLocaleString():""}</span>
-  ${!n.is_read?`<button class="secondary" onclick="readNotification('${esc(n.id)}')">Mark read</button>`:""}
-  </div>`).join("")||'<div class="empty">No notifications.</div>';
-}
-async function readNotification(id){
- const {error}=await db.from("notifications").update({is_read:true}).eq("id",id);
- if(error)alert(error.message);else loadNotifications();
-}
-
-/* MESSAGES */
-async function loadConversations(){
- const {data,error}=await db.from("conversation_members").select("conversation_id")
-  .eq("user_id",currentUser.id);
- if(error)return $("conversationList").textContent=error.message;
- $("conversationList").innerHTML=(data||[]).map(c=>`
-  <div class="card"><button class="secondary" onclick="openConversation('${esc(c.conversation_id)}')">Open conversation</button></div>`).join("")
-  ||'<div class="empty">No conversations yet.</div>';
-}
-async function openConversation(id){
- currentConversation=id;
- const {data,error}=await db.from("messages").select("*")
-  .eq("conversation_id",id).order("created_at");
- if(error)return alert(error.message);
- $("messageArea").innerHTML=(data||[]).map(m=>
-  `<div class="card"><b>${m.sender_id===currentUser.id?"You":"Member"}</b><p>${esc(m.content||"")}</p></div>`
- ).join("")+`
- <textarea id="messageText" placeholder="Write a message"></textarea>
- <button class="primary" onclick="sendMessage()">Send</button>`;
-}
-async function sendMessage(){
- const content=$("messageText").value.trim();
- if(!content||!currentConversation)return;
- const {error}=await db.from("messages").insert({
-  conversation_id:currentConversation,sender_id:currentUser.id,content
- });
- if(error)return alert(error.message);
- openConversation(currentConversation);
-}
-
-/* VIDEO FEED - uses the new vyora_videos tables */
-async function uploadVideo(){
- const file=$("videoFile").files[0];
- if(!file)return alert("Choose a video.");
- if(file.size>100*1024*1024)return alert("Maximum video size is 100 MB.");
- if(!file.type.startsWith("video/"))return alert("Choose a valid video file.");
- const path=currentUser.id+"/"+Date.now()+"_"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
- const {error:uploadError}=await db.storage.from("short-videos").upload(path,file);
- if(uploadError)return alert("Upload failed: "+uploadError.message);
- const url=db.storage.from("short-videos").getPublicUrl(path).data.publicUrl;
- const {error:insertError}=await db.from("vyora_videos").insert({
-  user_id:currentUser.id,video_url:url,caption:$("videoCaption").value.trim()
- });
- if(insertError){
-  alert("The file uploaded, but saving video information failed: "+insertError.message);
-  $("videoResult").innerHTML=`<p class="muted">Uploaded file URL:</p><input readonly value="${esc(url)}">`;
-  return;
- }
- $("videoFile").value="";
- $("videoCaption").value="";
- $("videoResult").textContent="Video published successfully.";
- await loadVideos();
-}
-async function loadVideos(){
- const box=$("videoFeed");
- box.innerHTML='<div class="empty">Loading videos...</div>';
- const {data,error}=await db.from("vyora_videos").select("*")
-  .order("created_at",{ascending:false}).limit(40);
- if(error){
-  box.innerHTML='<div class="card">Could not load videos: '+esc(error.message)+'</div>';
-  return;
- }
- box.innerHTML="";
- if(!data?.length){
-  box.innerHTML='<div class="empty">No videos yet. Be the first to upload a video!</div>';
-  return;
- }
- for(const v of data){
-  const [likes,comments]=await Promise.all([
-   db.from("vyora_video_reactions").select("user_id").eq("video_id",v.id),
-   db.from("vyora_video_comments").select("*").eq("video_id",v.id).order("created_at").limit(20)
-  ]);
-  const likeRows=likes.data||[];
-  const commentRows=comments.data||[];
-  const liked=likeRows.some(x=>x.user_id===currentUser.id);
-  const card=document.createElement("article");
-  card.className="video-card";
-  card.innerHTML=`
-   <video controls playsinline preload="metadata" src="${esc(v.video_url)}"></video>
-   <div class="video-info">
-    <div class="between"><b>VYORA creator</b><span class="small">${v.created_at?new Date(v.created_at).toLocaleDateString():""}</span></div>
-    <p>${esc(v.caption||"")}</p>
-    <div class="video-actions">
-     <button class="secondary" data-vlike="${esc(v.id)}">${liked?"♥ Liked":"♡ Like"} (${likeRows.length})</button>
-     <button class="secondary" data-vcommentfocus="${esc(v.id)}">💬 Comments (${commentRows.length})</button>
-     <button class="secondary" data-vshare="${esc(v.video_url)}">↗ Share</button>
-    </div>
-    <div class="video-comments">
-     ${commentRows.map(c=>`<p>${c.user_id===currentUser.id?"You":"Member"}: ${esc(c.content)}</p>`).join("")}
-    </div>
-    <div class="row">
-     <input data-vcomment="${esc(v.id)}" placeholder="Write a comment">
-     <button class="primary" data-vsend="${esc(v.id)}">Send</button>
-    </div>
-   </div>`;
-  box.appendChild(card);
- }
-}
-$("videoFeed").addEventListener("click",async e=>{
- const like=e.target.dataset.vlike;
- const send=e.target.dataset.vsend;
- const share=e.target.dataset.vshare;
- const focus=e.target.dataset.vcommentfocus;
- if(like){
-  const {data,error}=await db.from("vyora_video_reactions").select("id")
-   .eq("video_id",like).eq("user_id",currentUser.id).maybeSingle();
-  if(error)return alert(error.message);
-  const result=data
-   ?await db.from("vyora_video_reactions").delete().eq("video_id",like).eq("user_id",currentUser.id)
-   :await db.from("vyora_video_reactions").insert({video_id:like,user_id:currentUser.id});
-  if(result.error)alert(result.error.message);else loadVideos();
- }
- if(send){
-  const input=$("videoFeed").querySelector(`[data-vcomment="${CSS.escape(send)}"]`);
-  if(!input?.value.trim())return;
-  const {error}=await db.from("vyora_video_comments").insert({
-   video_id:send,user_id:currentUser.id,content:input.value.trim()
-  });
-  if(error)alert(error.message);else loadVideos();
- }
- if(share){
-  if(navigator.share){
-   navigator.share({title:"VYORA video",url:share}).catch(()=>{});
-  }else{
-   await navigator.clipboard.writeText(share);
-   alert("Video link copied.");
-  }
- }
- if(focus){
-  const input=$("videoFeed").querySelector(`[data-vcomment="${CSS.escape(focus)}"]`);
-  input?.focus();
+db.auth.onAuthStateChange((event,session)=>{
+ if(session&&session.user&&!currentUser){
+  setTimeout(()=>startApp(),0);
  }
 });
 
-/* SETTINGS - stored in user_settings.settings JSON */
-async function loadSettings(){
- const {data,error}=await db.from("user_settings").select("settings")
-  .eq("user_id",currentUser.id).maybeSingle();
- if(error)console.log("Settings:",error.message);
- userSettings=data?.settings||{};
- const lang=userSettings.language||localStorage.getItem("vyora-language")||"en";
- $("language").value=lang;
- changeLanguage(false);
- const theme=userSettings.theme||localStorage.getItem("vyora-theme")||"blue";
- $("theme").value=theme;
- if(userSettings.customColors){
-  $("customBg").value=userSettings.customColors.bg||"#080d1b";
-  $("customPanel").value=userSettings.customColors.panel||"#111a2d";
-  $("customPrimary").value=userSettings.customColors.primary||"#3985ff";
-  $("customAccent").value=userSettings.customColors.accent||"#ff438b";
- }
- $("prefNotifications").checked=userSettings.notifications!==false;
- if(theme==="custom")applyCustomTheme();
- else changeTheme(false);
-}
-async function saveSettings(){
- userSettings={
-  ...userSettings,
-  language:$("language").value,
-  theme:$("theme").value,
-  notifications:$("prefNotifications").checked,
-  customColors:{
-   bg:$("customBg").value,
-   panel:$("customPanel").value,
-   primary:$("customPrimary").value,
-   accent:$("customAccent").value
-  }
- };
- const {error}=await db.from("user_settings").upsert({
-  user_id:currentUser.id,settings:userSettings,updated_at:new Date().toISOString()
- });
- if(error)console.log("Could not save settings:",error.message);
-}
-function changeTheme(save=true){
- const t=$("theme").value;
- const themes={
-  blue:["#080d1b","#111a2d","#3985ff","#20d9d2"],
-  pink:["#170d24","#29183b","#9562ff","#ff438b"],
-  cyan:["#061a22","#102d39","#087eaa","#20d9d2"],
-  sunset:["#211323","#392039","#e1306c","#f77737"],
-  gold:["#11100d","#242017","#c49a45","#f1d58a"]
- };
- if(t==="custom"){applyCustomTheme();return;}
- const v=themes[t]||themes.blue;
- setColors(v[0],v[1],v[2],v[3]);
- if(save){userSettings.theme=t;saveSettings();}
-}
-function setColors(bg,panel,primary,accent){
- const root=document.documentElement;
- root.style.setProperty("--bg",bg);
- root.style.setProperty("--panel",panel);
- root.style.setProperty("--panel2",panel);
- root.style.setProperty("--blue",primary);
- root.style.setProperty("--cyan",accent);
- root.style.setProperty("--pink",accent);
- root.style.setProperty("--gradient",`linear-gradient(110deg,${primary},${accent})`);
-}
-function applyCustomTheme(){
- setColors($("customBg").value,$("customPanel").value,
-  $("customPrimary").value,$("customAccent").value);
-}
-async function saveCustomTheme(){
- $("theme").value="custom";
- applyCustomTheme();
- userSettings.theme="custom";
- userSettings.customColors={
-  bg:$("customBg").value,panel:$("customPanel").value,
-  primary:$("customPrimary").value,accent:$("customAccent").value
- };
- await saveSettings();
- alert("Your custom VYORA colors have been saved.");
-}
-function changeLanguage(save=true){
- const l=$("language").value;
- document.documentElement.lang=l;
- document.documentElement.dir=l==="ar"?"rtl":"ltr";
- localStorage.setItem("vyora-language",l);
- if(save&&currentUser){
-  userSettings.language=l;
-  saveSettings();
- }
-}
-
-/* ROLE / ADMIN */
-async function loadRole(){
- const {data,error}=await db.from("user_roles").select("role")
-  .eq("user_id",currentUser.id).maybeSingle();
- if(error){
-  console.log("Role:",error.message);
-  currentRole="user";
- }else{
-  currentRole=data?.role||"user";
- }
- $("adminNav").classList.toggle("hidden",
-  !["admin","super_admin"].includes(currentRole));
-}
-async function loadAdmin(){
- if(!["admin","super_admin"].includes(currentRole)){
-  $("adminContent").textContent="You do not have administrator access.";
-  return;
- }
- $("adminContent").innerHTML=`
-  <p>Your role: <b>${esc(currentRole)}</b></p>
-  <p class="muted">Administrative tools will be connected through secure server-side permissions.</p>`;
-}
-
-/* INIT */
-async function init(){
- const {data,error}=await db.auth.getSession();
- if(error)console.log(error.message);
- if(data.session){
-  currentUser=data.session.user;
-  await startApp();
- }
- db.auth.onAuthStateChange((_event,session)=>{
-  if(session&&!currentUser){
-   currentUser=session.user;
-   startApp();
-  }else if(!session&&currentUser){
-   currentUser=null;
-   $("app").classList.add("hidden");
-   $("auth").classList.remove("hidden");
-  }
- });
-}
-init();
+(async()=>{
+ const {data}=await db.auth.getSession();
+ if(data.session)await startApp();
+})();
 </script>
 </body>
 </html>
