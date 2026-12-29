@@ -1,9 +1,17 @@
-
 {
-  "name": "you-are-live",
+  "name": "vyora-global",
   "version": "1.0.0",
   "private": true,
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
   "dependencies": {
-    "livekit-server-sdk": "^2.13.3"
+    "@supabase/supabase-js": "^2.57.0",
+    "lucide": "^0.468.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
   }
 }
